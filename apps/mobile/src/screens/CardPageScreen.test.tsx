@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import i18next from 'i18next';
 import '../i18n';
 import { addCopy } from '../dex/dex';
@@ -48,6 +48,36 @@ it('lists my copies, or says I do not own the card', async () => {
   await addCopy(db, { cardId: 'SV8-031', language: 'ja', variant: 'reverse' }, { confirmDuplicate: true });
   await render(<CardPageScreen db={db} cardId="SV8-031" lang="ja" fetchJson={detail(0.04)} />);
   expect((await screen.findAllByText('2 × Reverse holo · JA')).length).toBeGreaterThan(0);
+});
+
+it('adds the card from its page with the same "Is this:" sheet', async () => {
+  const user = userEvent.setup();
+  await show(detail(0.04));
+  await user.press(await screen.findByRole('button', { name: 'Add to collection' }));
+  expect(await screen.findByText('Is this:')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Add + scan next' })).toBeNull();
+  await user.press(screen.getByRole('button', { name: 'Add' }));
+  expect((await screen.findAllByText('1 × Normal · JA')).length).toBeGreaterThan(0);
+  expect(screen.queryByText('Is this:')).toBeNull();
+});
+
+it('removes one copy at a time and confirms before the last one goes', async () => {
+  const user = userEvent.setup();
+  await addCopy(db, { cardId: 'SV8-031', language: 'ja', variant: 'normal' });
+  await addCopy(db, { cardId: 'SV8-031', language: 'ja', variant: 'normal' }, { confirmDuplicate: true });
+  await show(detail(0.04));
+  await user.press(await screen.findByRole('button', { name: 'Remove one: 2 × Normal · JA' }));
+  expect((await screen.findAllByText('1 × Normal · JA')).length).toBeGreaterThan(0);
+  await user.press(screen.getByRole('button', { name: 'Remove one: 1 × Normal · JA' }));
+  expect(await screen.findByText('Remove your last copy?')).toBeTruthy();
+  await user.press(screen.getByRole('button', { name: 'Remove' }));
+  expect(await screen.findByText("You don't own this card yet.")).toBeTruthy();
+});
+
+it('shows the set name next to its code', async () => {
+  await db.run("INSERT INTO CatalogSet (id, lang, name, cardCountOfficial, cardCountTotal) VALUES ('SV8','ja','超電ブレイカー',106,106)");
+  await show(detail(0.04));
+  expect(await screen.findByText('超電ブレイカー · SV8')).toBeTruthy();
 });
 
 it('follows the UI language', async () => {

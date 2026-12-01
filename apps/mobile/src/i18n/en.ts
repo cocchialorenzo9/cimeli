@@ -10,6 +10,7 @@ export const en = {
   setPage: { all: 'All', owned: 'Owned', missing: 'Missing', search: 'Search name or number', empty: 'No cards match.' },
   variant: { normal: 'Normal', holo: 'Holo', reverse: 'Reverse holo', firstEdition: '1st Edition' },
   card: {
+    add: 'Add to collection', removeOne: 'Remove one: {{line}}', removeLast: 'Remove your last copy?', remove: 'Remove', keep: 'Keep',
     set: 'Set', number: 'Number', illustrator: 'Illustrator', rarity: 'Rarity', variants: 'Variants',
     copies: 'My copies', noCopies: "You don't own this card yet.", copyLine: '{{quantity}} × {{variant}} · {{language}}',
     price: 'Cardmarket trend {{trend}} · low {{low}} · all languages · updated {{date}}',

@@ -41,6 +41,16 @@ export async function removeCopy(db: Db, id: number): Promise<void> {
   await db.run('DELETE FROM OwnedCopy WHERE id = ?', [id]);
 }
 
+/** Takes one copy off: lowers the quantity, or deletes the row when it was the last one. */
+export async function removeOne(db: Db, id: number): Promise<void> {
+  await db.transaction(async (tx) => {
+    const copy = await byId(tx, id);
+    if (!copy) return;
+    if (copy.quantity > 1) await tx.run('UPDATE OwnedCopy SET quantity = quantity - 1 WHERE id = ?', [id]);
+    else await tx.run('DELETE FROM OwnedCopy WHERE id = ?', [id]);
+  });
+}
+
 /** Copies of one card, newest first. */
 export const copiesOf = (db: Db, cardId: string) =>
   db.all<OwnedCopy>('SELECT * FROM OwnedCopy WHERE cardId = ? ORDER BY addedAt DESC, id DESC', [cardId]);

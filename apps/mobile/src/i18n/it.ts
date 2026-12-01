@@ -12,6 +12,7 @@ export const it: typeof en = {
   setPage: { all: 'Tutte', owned: 'Possedute', missing: 'Mancanti', search: 'Cerca nome o numero', empty: 'Nessuna carta corrisponde.' },
   variant: { normal: 'Normale', holo: 'Holo', reverse: 'Reverse holo', firstEdition: '1ª Edizione' },
   card: {
+    add: 'Aggiungi alla collezione', removeOne: 'Togline una: {{line}}', removeLast: 'Rimuovere la tua ultima copia?', remove: 'Rimuovi', keep: 'Tieni',
     set: 'Espansione', number: 'Numero', illustrator: 'Illustratore', rarity: 'Rarità', variants: 'Varianti',
     copies: 'Le mie copie', noCopies: 'Non possiedi ancora questa carta.', copyLine: '{{quantity}} × {{variant}} · {{language}}',
     price: 'Trend Cardmarket {{trend}} · min. {{low}} · tutte le lingue · agg. {{date}}',

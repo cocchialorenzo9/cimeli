@@ -24,11 +24,13 @@ const matchFromHit = (h: CardHit): Match => ({
  * The "Is this:" confirmation. One identified card goes straight to the question; several candidates
  * are listed first; nothing identified (or "not this one") falls back to manual search. History is written only on Add.
  */
-export function ConfirmSheet({ db, identification, manual = false, fetchJson = tcgdexFetch, onClose, onAdded }: {
+export function ConfirmSheet({ db, identification, manual = false, scanNext: showScanNext = true, fetchJson = tcgdexFetch, onClose, onAdded }: {
   db: Db;
   identification: Identification;
   /** opened from "Search by name or number", not from a scan */
   manual?: boolean;
+  /** offer "Add + scan next" (the Scan tab); the card page adds one card and stays */
+  scanNext?: boolean;
   fetchJson?: FetchJson;
   onClose: () => void;
   /** the card was saved; `scanNext` is true for "Add + scan next" */
@@ -132,12 +134,12 @@ export function ConfirmSheet({ db, identification, manual = false, fetchJson = t
                 </View>
               ) : (
                 <View style={styles.buttons}>
-                  <Button label={t('scan.addNext')} primary onPress={() => add(true)} disabled={busy} />
-                  <Button label={t('scan.add')} onPress={() => add(false)} disabled={busy} />
+                  {showScanNext && <Button label={t('scan.addNext')} primary onPress={() => add(true)} disabled={busy} />}
+                  <Button label={t('scan.add')} primary={!showScanNext} onPress={() => add(false)} disabled={busy} />
                 </View>
               )}
               {failed && <Text style={styles.error}>{t('scan.error')}</Text>}
-              <Pressable accessibilityRole="button" onPress={() => setSelected(null)}><Text style={styles.link}>{t('scan.notThis')}</Text></Pressable>
+              {showScanNext && <Pressable accessibilityRole="button" onPress={() => setSelected(null)}><Text style={styles.link}>{t('scan.notThis')}</Text></Pressable>}
             </>
           ) : (
             <>

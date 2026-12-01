@@ -2,7 +2,7 @@ import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
 import type { Db } from '../db/types';
 import { listSetCards, setCompletion } from './completion';
-import { addCopy, copiesOf, removeCopy } from './dex';
+import { addCopy, copiesOf, removeCopy, removeOne } from './dex';
 import { listScans, markScanAdded, purgeScans, recordScan, scansExpiringSoon } from './scans';
 
 let db: Db;
@@ -57,6 +57,16 @@ describe('addCopy / identity key', () => {
   it('removeCopy deletes the row', async () => {
     const r = await addCopy(db, base);
     if (r.kind === 'added') await removeCopy(db, r.copy.id);
+    expect(await copiesOf(db, 'sv01-001')).toHaveLength(0);
+  });
+
+  it('removeOne takes one off the quantity, and deletes the row at the last copy', async () => {
+    const r = await addCopy(db, base);
+    await addCopy(db, base, { confirmDuplicate: true });
+    if (r.kind !== 'added') throw new Error('expected added');
+    await removeOne(db, r.copy.id);
+    expect((await copiesOf(db, 'sv01-001'))[0].quantity).toBe(1);
+    await removeOne(db, r.copy.id);
     expect(await copiesOf(db, 'sv01-001')).toHaveLength(0);
   });
 });
