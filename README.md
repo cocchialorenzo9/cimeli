@@ -8,16 +8,17 @@ A collector's pokedex: point the phone at a Pokémon card and it identifies the 
 
 ## Status
 
-Day-1 spike (T1) works on an iPhone 17 with Japanese cards: the camera reads the printed code line (e.g. `SV8 031/106`), votes across frames, resolves the set from the TCGdex catalogue, and shows the English and Japanese name. T2-T4 are in (catalogue sync, printed-code resolver, dex) with Jest tests; T6 tooling is set up. Next: the screens (T5), which need a device or simulator to check. See `docs/test-plan.md` and `docs/design-and-eng-review.md` (tasks T1-T6).
+Day-1 spike (T1) works on an iPhone 17 with Japanese cards. T2-T6 are in, and the screens (T5) are built but not yet tried on a phone: Sets (JA / IT / EN, series chips, completion rings), Set page (All / Owned / Missing, search), Card page (artist, rarity, variants, Cardmarket price line, my copies), Scan (camera, "Is this:" confirmation sheet with the card picture, manual search), Collection (my cards, scan history) and Settings (language, catalogue update). The UI is English by default, follows the phone's language (Italian supported) and can be forced in Settings. See `docs/test-plan.md` and `docs/design-and-eng-review.md` (tasks T1-T6).
 
 ## Layout
 
 - `docs/` design doc + eng review, test plan, and the design canvas (`raccolta-design.html`).
 - `apps/mobile/` Expo (React Native) dev-client app.
   - `src/recognition/` OCR wrapper (the only file that imports the OCR plugin), number/total parser, catalogue resolver, frame voting, corner-strip ROI.
-  - `src/recognition/jaSets.json` Japanese set ids with printed totals, from TCGdex.
+  - `src/recognition/jaSets.json` Japanese set ids with printed totals, from TCGdex (used by the recognition tests; the app reads sets from the local catalogue).
   - `src/recognition/resolver.ts` printed code -> catalogue card, plus `autoAccept.ts` and `variants.ts` (auto-accept and prefill rules).
-  - `src/catalog/` bulk ja + it + en sync (`sync.ts`); `lookup.ts` is the spike's live lookup, to be removed when the screens use the local catalogue.
+  - `src/catalog/` bulk ja + it + en sync with series (`sync.ts`), first-run `CatalogGate`, set list and card search (`sets.ts`), cached card details and prices (`detail.ts`).
+  - `src/app/` Expo Router routes (tabs: Sets, Scan, Collection, Settings; set and card pages). `src/screens/` and `src/scan/` hold the screens, `src/ui/` shared pieces, `src/i18n/` English and Italian strings.
   - `src/db/` SQLite schema and a small `Db` interface (expo-sqlite in the app, node:sqlite in tests).
   - `src/dex/` owned copies and duplicates, set completion and filters, scan history retention.
   - `patches/` patch for `expo-dev-launcher` on Xcode 27.0, applied by `postinstall`.
@@ -35,6 +36,16 @@ npx expo run:ios --device
 ```
 
 If the device install fails with `ApplicationVerificationFailed`, delete `Cimeli.app` from `DerivedData/Cimeli-*/Build/Products/Debug-iphoneos/` and rebuild.
+
+## Run in the iOS Simulator
+
+Google ML Kit (the OCR engine) has no arm64-simulator build, so simulator builds leave the OCR plugin out. Set `CIMELI_SIM=1` for `pod install`, the build and Metro; the Scan tab then shows a "type a code line" box instead of the camera. Every other screen is the real one. Run the same `pod install` **without** `CIMELI_SIM` before building for the phone again.
+
+```bash
+cd apps/mobile/ios && CIMELI_SIM=1 pod install && cd ..
+CIMELI_SIM=1 npx expo run:ios --device "iPhone 17" --no-bundler
+CIMELI_SIM=1 npx expo start --dev-client
+```
 
 ## Tests
 

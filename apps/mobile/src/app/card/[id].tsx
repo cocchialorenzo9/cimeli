@@ -12,7 +12,7 @@ export default function CardPage() {
   useFocusEffect(useCallback(() => setRefreshKey((k) => k + 1), []));
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: '', headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.gold }} />
+      <Stack.Screen options={{ headerShown: true, headerBackButtonDisplayMode: 'minimal', title: '', headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.gold }} />
       <CardPageScreen db={db} cardId={id} lang={lang} refreshKey={refreshKey} />
     </>
   );

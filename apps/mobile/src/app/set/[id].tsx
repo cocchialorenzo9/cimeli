@@ -13,7 +13,7 @@ export default function SetPage() {
   useFocusEffect(useCallback(() => setRefreshKey((k) => k + 1), []));
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: name ?? id, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.gold }} />
+      <Stack.Screen options={{ headerShown: true, headerBackButtonDisplayMode: 'minimal', title: name ?? id, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.gold }} />
       <SetPageScreen db={db} setId={id} lang={lang} refreshKey={refreshKey} onOpenCard={(cardId) => router.push({ pathname: '/card/[id]', params: { id: cardId, lang } })} />
     </>
   );

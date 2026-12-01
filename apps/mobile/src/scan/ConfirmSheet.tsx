@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getCardDetail, type CardDetail } from '../catalog/detail';
@@ -85,6 +85,9 @@ export function ConfirmSheet({ db, identification, fetchJson = tcgdexFetch, onCl
     }
   };
 
+  // a stable source object: the sheet re-renders often while it settles, and a new object each time restarts the image load
+  const artUri = selected ? cardImageUri(selected.imageUrl, 'high') : null;
+  const artSource = useMemo(() => (artUri ? { uri: artUri } : undefined), [artUri]);
   const options: Variant[] = detail && detail.variants.length > 0 ? detail.variants : ALL_VARIANTS.includes(variant) ? ALL_VARIANTS : [...ALL_VARIANTS, variant];
   const title = selected ? t('scan.isThis') : identification.kind === 'candidates' ? t('scan.pickOne') : t('scan.notIdentified');
 
@@ -100,7 +103,7 @@ export function ConfirmSheet({ db, identification, fetchJson = tcgdexFetch, onCl
           {selected ? (
             <>
               <View style={styles.card}>
-                <Image source={{ uri: cardImageUri(selected.imageUrl, 'high') ?? undefined }} style={styles.art} contentFit="contain" accessibilityIgnoresInvertColors />
+                {artSource ? <Image source={artSource} style={styles.art} contentFit="contain" accessibilityIgnoresInvertColors /> : <View style={[styles.art, styles.noArt]}><Text style={styles.meta}>{selected.localId}</Text></View>}
                 <View style={styles.info}>
                   <Text style={styles.name}>{selected.name}</Text>
                   <Text style={styles.meta}>{setName ?? selected.setId}</Text>
@@ -158,9 +161,10 @@ export function ConfirmSheet({ db, identification, fetchJson = tcgdexFetch, onCl
 
 function Row({ name, sub, image, onPress }: { name: string; sub: string; image: string | null; onPress: () => void }) {
   const uri = cardImageUri(image, 'low');
+  const source = useMemo(() => (uri ? { uri } : undefined), [uri]);
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${name} ${sub}`} style={styles.row} onPress={onPress}>
-      {uri ? <Image source={{ uri }} style={styles.thumb} contentFit="cover" accessibilityIgnoresInvertColors /> : <View style={styles.thumb} />}
+      {source ? <Image source={source} style={styles.thumb} contentFit="cover" accessibilityIgnoresInvertColors /> : <View style={styles.thumb} />}
       <View style={styles.info}><Text style={styles.name} numberOfLines={2}>{name}</Text><Text style={styles.meta}>{sub}</Text></View>
     </Pressable>
   );
@@ -181,6 +185,7 @@ const styles = StyleSheet.create({
   body: { padding: 16, gap: 10, paddingBottom: 36 },
   card: { flexDirection: 'row', gap: 14 },
   art: { width: 120, height: 168 },
+  noArt: { backgroundColor: colors.panel, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, gap: 3 },
   name: { color: colors.text, fontSize: 18, fontWeight: '700' },
   meta: { color: colors.muted, fontSize: 14 },

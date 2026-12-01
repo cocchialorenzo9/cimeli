@@ -1,0 +1,14 @@
+# First launch on a clean install: the catalogue downloads behind a gate, then the Sets tab shows the JA / IT / EN control.
+# Needs network (about 5 MB from api.tcgdex.net) and the dev build installed on an iOS simulator.
+# Run: maestro test apps/mobile/.maestro/first-launch.yaml
+appId: com.cocchial.raccolta.dev
+---
+- launchApp:
+    clearState: true
+    # the dev client opens its launcher first on a fresh install; point it at the running Metro server if it shows up
+- extendedWaitUntil:
+    visible: "JA"
+    timeout: 180000
+- assertVisible: "IT"
+- assertVisible: "EN"
+- assertVisible: "Sets"

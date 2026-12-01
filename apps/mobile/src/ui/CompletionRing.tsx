@@ -11,11 +11,13 @@ export function CompletionRing({ owned, total, size = 44 }: { owned: number; tot
   return (
     <View style={{ width: size, height: size }} accessibilityLabel={`${owned} / ${total}`}>
       <Svg width={size} height={size}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.panel} strokeWidth={stroke} fill="none" />
-        <Circle
-          cx={size / 2} cy={size / 2} r={r} stroke={colors.gold} strokeWidth={stroke} fill="none"
-          strokeDasharray={`${c * ratio} ${c}`} strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.track} strokeWidth={stroke} fill="none" />
+        {ratio > 0 && (
+          <Circle
+            cx={size / 2} cy={size / 2} r={r} stroke={colors.gold} strokeWidth={stroke} fill="none"
+            strokeDasharray={`${c * ratio} ${c}`} strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          />
+        )}
       </Svg>
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <Text style={styles.pct}>{Math.floor(ratio * 100)}%</Text>
