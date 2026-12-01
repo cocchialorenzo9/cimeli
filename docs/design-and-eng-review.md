@@ -1047,11 +1047,11 @@ Conflict flags: app/recognition is touched by the Spike and by the matcher; keep
 ## Implementation Tasks
 Synthesized from this review's findings. Each task derives from a specific finding above. Run with Claude Code or Codex; checkbox as you ship. Assumption: scaffolding ~100x, tests ~50x, features ~30x human÷CC.
 
-- [ ] **T1 (P1, human: ~4h / CC: ~30min)** — recognition — Day-1 OCR spike on the iPhone with a Japanese card
+- [x] **T1 (P1, human: ~4h / CC: ~30min)** — recognition — Day-1 OCR spike on the iPhone with a Japanese card
   - Surfaced by: Scope Challenge — R2/D5 + R21/D29
   - Files: apps/mobile (Expo dev build config), apps/mobile/src/recognition/OcrRecognizer.ts
   - Verify: on the founder's iPhone, the scan screen prints "SV2a 006/165" (or the card's own code) from a real card
-- [ ] **T2 (P1, human: ~1d / CC: ~30min)** — catalog — Bulk ja + it + en sync without TCG Pocket, one transaction
+- [x] **T2 (P1, human: ~1d / CC: ~30min)** — catalog — Bulk ja + it + en sync without TCG Pocket, one transaction
   - Surfaced by: Scope Challenge — R1/D4, R21/D29, outside voice #10
   - Files: apps/mobile/src/catalog/, apps/mobile/src/db/
   - Verify: `jest catalog` (ID parsing incl. "exu-!", "swsh3.5-1", "SV2a-006"; tcgp excluded; interrupted sync leaves no rows)
