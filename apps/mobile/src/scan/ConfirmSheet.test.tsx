@@ -103,6 +103,14 @@ describe('duplicates', () => {
     expect((await rows<{ quantity: number }>('SELECT quantity FROM OwnedCopy'))[0].quantity).toBe(2);
   });
 
+  it('"Add another" after "Add + scan next" keeps scanning', async () => {
+    await db.run("INSERT INTO OwnedCopy (cardId, language, variant, quantity, addedAt) VALUES ('SV8-031','ja','normal',1,0)");
+    const { user, onAdded } = await setup({ kind: 'accepted', match: match() }, offline);
+    await user.press(screen.getByRole('button', { name: 'Add + scan next' }));
+    await user.press(await screen.findByRole('button', { name: 'Add another' }));
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(true, expect.objectContaining({ cardId: 'SV8-031' })));
+  });
+
   it('Cancel goes back without adding; another variant is not a duplicate', async () => {
     await db.run("INSERT INTO OwnedCopy (cardId, language, variant, quantity, addedAt) VALUES ('SV8-031','ja','normal',1,0)");
     const { user, onAdded } = await setup({ kind: 'accepted', match: match() }, offline);

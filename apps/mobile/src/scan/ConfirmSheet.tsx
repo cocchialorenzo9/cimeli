@@ -39,7 +39,7 @@ export function ConfirmSheet({ db, identification, fetchJson = tcgdexFetch, onCl
   const touched = useRef(false);
   const [detail, setDetail] = useState<CardDetail | null>(null);
   const [setName, setSetName] = useState<string | null>(null);
-  const [dupe, setDupe] = useState<OwnedCopy | null>(null);
+  const [dupe, setDupe] = useState<{ existing: OwnedCopy; scanNext: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
@@ -75,7 +75,7 @@ export function ConfirmSheet({ db, identification, fetchJson = tcgdexFetch, onCl
     setFailed(false);
     try {
       const r = await addCopy(db, { cardId: selected.cardId, language: selected.language, variant }, { confirmDuplicate });
-      if (r.kind === 'duplicate') { setDupe(r.existing); return; }
+      if (r.kind === 'duplicate') { setDupe({ existing: r.existing, scanNext }); return; }
       await recordScan(db, { cardId: selected.cardId, candidates: candidates.map((c) => c.cardId), language: selected.language, addedToDex: true });
       onAdded(scanNext, selected);
     } catch {
@@ -122,9 +122,9 @@ export function ConfirmSheet({ db, identification, fetchJson = tcgdexFetch, onCl
               </View>
               {dupe ? (
                 <View style={styles.dupe}>
-                  <Text style={styles.name}>{t('scan.alreadyHave', { quantity: dupe.quantity })}</Text>
+                  <Text style={styles.name}>{t('scan.alreadyHave', { quantity: dupe.existing.quantity })}</Text>
                   <View style={styles.buttons}>
-                    <Button label={t('scan.addAnother')} primary onPress={() => add(false, true)} />
+                    <Button label={t('scan.addAnother')} primary onPress={() => add(dupe.scanNext, true)} />
                     <Button label={t('scan.cancel')} onPress={() => setDupe(null)} />
                   </View>
                 </View>
