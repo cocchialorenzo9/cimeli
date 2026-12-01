@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Raccolta",
-    "slug": "raccolta",
+    "name": "Cimeli",
+    "slug": "cimeli",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,7 +10,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.cocchial.raccolta.dev",
       "infoPlist": {
-        "NSCameraUsageDescription": "Raccolta reads the code line printed on your Pok\u00e9mon cards."
+        "NSCameraUsageDescription": "Cimeli reads the code line printed on your Pokémon cards."
       }
     },
     "android": {

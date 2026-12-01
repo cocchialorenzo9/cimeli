@@ -1,4 +1,8 @@
-# Raccolta (Pokémon card scanner)
+# Cimeli
+
+*Cimeli* is Italian for treasured mementos and memorabilia. Working name during planning: Raccolta, which is what the docs in `docs/` still call it.
+
+> Name note: the EU trademark CIMELIA (no. 017967984, registered for software and related services) is one letter away. Get a trademark lawyer's view before filing or launching publicly.
 
 A collector's pokedex: point the phone at a Pokémon card and it identifies the card (set, number, name, illustrator) so it can be added to a personal catalogue. First target: iPhone, Japanese cards. Android and testers come after.
 
@@ -23,11 +27,11 @@ Needs Xcode, CocoaPods, a free Apple ID signed in to Xcode, and Developer Mode o
 cd apps/mobile
 npm install
 npx expo prebuild --platform ios      # ios/ is generated and not committed
-# set your signing team once: open ios/Raccolta.xcworkspace -> Signing & Capabilities
+# set your signing team once: open ios/Cimeli.xcworkspace -> Signing & Capabilities
 npx expo run:ios --device
 ```
 
-If the device install fails with `ApplicationVerificationFailed`, delete `Raccolta.app` from `DerivedData/Raccolta-*/Build/Products/Debug-iphoneos/` and rebuild.
+If the device install fails with `ApplicationVerificationFailed`, delete `Cimeli.app` from `DerivedData/Cimeli-*/Build/Products/Debug-iphoneos/` and rebuild.
 
 ## Tests
 
