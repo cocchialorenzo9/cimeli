@@ -1,0 +1,1 @@
+export const colors = { bg: '#0C0B10', gold: '#D9B26A', text: '#FFFFFF', muted: '#AAAAAA', panel: '#16151C' };
