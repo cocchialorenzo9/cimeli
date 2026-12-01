@@ -6,6 +6,7 @@ import { getMeta } from '../db/meta';
 import { colors } from '../ui/theme';
 import { enrichSets, syncCatalog } from './sync';
 import { tcgdexFetch, type FetchJson } from './tcgdex';
+import { font } from '../ui/typography';
 
 export const RESYNC_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -69,8 +70,8 @@ export function CatalogGate({ db, fetchJson = tcgdexFetch, now = Date.now, child
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 },
-  text: { color: colors.text, fontSize: 18, textAlign: 'center' },
-  hint: { color: colors.muted, fontSize: 14, textAlign: 'center' },
+  text: { color: colors.text, fontFamily: font.regular, fontSize: 18, textAlign: 'center' },
+  hint: { color: colors.muted, fontFamily: font.regular, fontSize: 14, textAlign: 'center' },
   button: { marginTop: 8, backgroundColor: colors.gold, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 24 },
-  buttonText: { color: colors.bg, fontWeight: '700', fontSize: 16 },
+  buttonText: { color: colors.bg, fontFamily: font.bold, fontSize: 16 },
 });

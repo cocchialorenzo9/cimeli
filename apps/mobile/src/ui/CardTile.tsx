@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { cardImageUri } from './images';
 import { colors } from './theme';
+import { font } from './typography';
 
 /** A card in a set grid: the reference picture, dimmed until owned, with a quantity badge. */
 export function CardTile({ localId, name, imageUrl, quantity, onPress }: { localId: string; name: string; imageUrl: string | null; quantity: number; onPress: () => void }) {
@@ -27,8 +28,8 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.3 },
   img: { width: '100%', height: '100%' },
   noImg: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 6 },
-  noImgText: { color: colors.muted, fontSize: 12, textAlign: 'center' },
-  num: { color: colors.muted, fontSize: 11, textAlign: 'center', marginTop: 2 },
+  noImgText: { color: colors.muted, fontFamily: font.regular, fontSize: 12, textAlign: 'center' },
+  num: { color: colors.muted, fontFamily: font.regular, fontSize: 11, textAlign: 'center', marginTop: 2 },
   badge: { position: 'absolute', top: 4, right: 4, backgroundColor: colors.gold, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1 },
-  badgeText: { color: colors.bg, fontSize: 12, fontWeight: '800' },
+  badgeText: { color: colors.bg, fontSize: 12, fontFamily: font.bold },
 });

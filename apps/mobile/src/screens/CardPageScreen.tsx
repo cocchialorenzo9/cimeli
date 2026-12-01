@@ -13,6 +13,7 @@ import type { Match } from '../recognition/resolver';
 import { ConfirmSheet } from '../scan/ConfirmSheet';
 import { cardImageUri } from '../ui/images';
 import { colors } from '../ui/theme';
+import { font } from '../ui/typography';
 
 const money = (amount: number, unit: string, locale: string) => {
   try { return new Intl.NumberFormat(locale, { style: 'currency', currency: unit }).format(amount); } catch { return `${amount.toFixed(2)} ${unit}`; }
@@ -134,28 +135,28 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 16, gap: 8, paddingBottom: 40 },
   art: { width: '100%', aspectRatio: 0.72, marginBottom: 8 },
-  name: { color: colors.text, fontSize: 24, fontWeight: '700' },
+  name: { color: colors.text, fontSize: 24, fontFamily: font.bold },
   details: { gap: 8, marginTop: 16 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  label: { color: colors.muted, fontSize: 15 },
-  value: { color: colors.text, fontSize: 15, flexShrink: 1, textAlign: 'right' },
+  label: { color: colors.muted, fontFamily: font.regular, fontSize: 15 },
+  value: { color: colors.text, fontFamily: font.regular, fontSize: 15, flexShrink: 1, textAlign: 'right' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  chip: { color: colors.muted, borderColor: colors.track, borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden', fontWeight: '600' },
-  price: { color: colors.muted, fontSize: 14, marginTop: 8 },
-  section: { color: colors.text, fontSize: 18, fontWeight: '700', marginTop: 8 },
+  chip: { color: colors.muted, borderColor: colors.track, borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden', fontFamily: font.semibold },
+  price: { color: colors.muted, fontFamily: font.regular, fontSize: 14, marginTop: 8 },
+  section: { color: colors.text, fontSize: 19, fontFamily: font.display, marginTop: 8 },
   copyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
-  copy: { color: colors.text, fontSize: 16 },
+  copy: { color: colors.text, fontFamily: font.regular, fontSize: 16 },
   minus: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center' },
-  minusText: { color: colors.text, fontSize: 22, fontWeight: '600', marginTop: -2 },
+  minusText: { color: colors.text, fontSize: 22, fontFamily: font.semibold, marginTop: -2 },
   confirm: { backgroundColor: colors.panel, borderRadius: 12, padding: 12, gap: 10, marginTop: 4 },
   confirmButtons: { flexDirection: 'row', gap: 8 },
   keep: { flex: 1, borderRadius: 10, paddingVertical: 12, alignItems: 'center', backgroundColor: colors.track },
-  keepText: { color: colors.text, fontWeight: '700' },
+  keepText: { color: colors.text, fontFamily: font.bold },
   remove: { flex: 1, borderRadius: 10, paddingVertical: 12, alignItems: 'center', backgroundColor: colors.danger },
-  removeText: { color: colors.bg, fontWeight: '700' },
+  removeText: { color: colors.bg, fontFamily: font.bold },
   addBtn: { marginTop: 8, borderRadius: 12, paddingVertical: 14, alignItems: 'center', backgroundColor: colors.gold },
   addBtnQuiet: { backgroundColor: colors.panel },
-  addText: { color: colors.bg, fontSize: 16, fontWeight: '700' },
+  addText: { color: colors.bg, fontSize: 16, fontFamily: font.bold },
   addTextQuiet: { color: colors.text },
-  muted: { color: colors.muted, fontSize: 15 },
+  muted: { color: colors.muted, fontFamily: font.regular, fontSize: 15 },
 });

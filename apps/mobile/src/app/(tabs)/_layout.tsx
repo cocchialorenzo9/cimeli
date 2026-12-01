@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { TabIcon, type TabIconName } from '../../ui/TabIcon';
 import { colors } from '../../ui/theme';
+import { font } from '../../ui/typography';
 
 const icon = (name: TabIconName) => ({ color }: { color: unknown }) => <TabIcon name={name} color={String(color)} />;
 
@@ -12,7 +13,8 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.gold,
-        headerTitleStyle: { color: colors.text, fontWeight: '700' },
+        headerTitleStyle: { color: colors.text, fontFamily: font.display, fontSize: 19 },
+        tabBarLabelStyle: { fontFamily: font.medium, fontSize: 11 },
         headerShadowVisible: false,
         tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.panel },
         tabBarActiveTintColor: colors.gold,

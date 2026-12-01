@@ -7,6 +7,7 @@ import type { Lang } from '../../db/schema';
 import { favKey, getFavSets, toggleFavSet } from '../../dex/prefs';
 import { SetPageScreen } from '../../screens/SetPageScreen';
 import { colors } from '../../ui/theme';
+import { font } from '../../ui/typography';
 
 export default function SetPage() {
   const { id, lang, name } = useLocalSearchParams<{ id: string; lang: Lang; name?: string }>();
@@ -31,7 +32,7 @@ export default function SetPage() {
   );
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, headerBackButtonDisplayMode: 'minimal', title: label, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.gold, headerTitleStyle: { color: colors.text }, headerShadowVisible: false, headerRight: star }} />
+      <Stack.Screen options={{ headerShown: true, headerBackButtonDisplayMode: 'minimal', title: label, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.gold, headerTitleStyle: { color: colors.text, fontFamily: font.semibold }, headerShadowVisible: false, headerRight: star }} />
       <SetPageScreen db={db} setId={id} lang={lang} refreshKey={refreshKey} onOpenCard={(cardId) => router.push({ pathname: '/card/[id]', params: { id: cardId, lang } })} />
     </>
   );

@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -10,9 +11,12 @@ import type { Db } from '../db/types';
 import { deviceLanguageCode } from '../i18n/device';
 import { applyLanguagePreference } from '../i18n';
 import { colors } from '../ui/theme';
+import { fontFiles } from '../ui/fontFiles';
 
 export default function RootLayout() {
   const [db, setDb] = useState<Db | null>(null);
+  // bundled with the app, so this resolves in a frame; on an error the app still runs on the system font
+  const [fontsLoaded, fontError] = useFonts(fontFiles);
 
   useEffect(() => {
     (async () => {
@@ -23,7 +27,7 @@ export default function RootLayout() {
     })();
   }, []);
 
-  if (!db) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  if (!db || (!fontsLoaded && !fontError)) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <DbProvider db={db}>
       <StatusBar style="light" />

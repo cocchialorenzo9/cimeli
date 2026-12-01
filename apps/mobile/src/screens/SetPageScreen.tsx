@@ -8,6 +8,7 @@ import { CardTile } from '../ui/CardTile';
 import { CompletionRing } from '../ui/CompletionRing';
 import { Segmented } from '../ui/Segmented';
 import { colors } from '../ui/theme';
+import { font } from '../ui/typography';
 
 export function SetPageScreen({ db, setId, lang, onOpenCard, refreshKey = 0 }: { db: Db; setId: string; lang: Lang; onOpenCard: (cardId: string) => void; refreshKey?: number }) {
   const { t } = useTranslation();
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   top: { padding: 12, gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  search: { flex: 1, backgroundColor: colors.panel, color: colors.text, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
+  search: { flex: 1, backgroundColor: colors.panel, color: colors.text, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontFamily: font.regular, fontSize: 16 },
   grid: { padding: 12, gap: 10 },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 40 },
 });

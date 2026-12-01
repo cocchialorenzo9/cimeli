@@ -10,6 +10,7 @@ import { favKey, getCardLangs, getFavSets, toggleFavSet } from '../dex/prefs';
 import { setLogoUri } from '../ui/images';
 import { Segmented } from '../ui/Segmented';
 import { colors } from '../ui/theme';
+import { font } from '../ui/typography';
 
 export const SETS_LANG_KEY = 'setsLang';
 
@@ -159,33 +160,33 @@ function SetTile({ set, fav, onPress, onStar }: { set: SetListItem; fav: boolean
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   top: { paddingHorizontal: 12, paddingTop: 8, gap: 10 },
-  search: { backgroundColor: colors.panel, color: colors.text, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
+  search: { backgroundColor: colors.panel, color: colors.text, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontFamily: font.regular, fontSize: 16 },
   // never let the list below squash the chip row: a shrunk horizontal ScrollView clips the chips' bottom half
   chipBar: { flexGrow: 0, flexShrink: 0, marginTop: 10 },
   chips: { paddingHorizontal: 12, paddingVertical: 2, gap: 8, alignItems: 'center' },
   chip: { paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', borderRadius: 18, backgroundColor: colors.panel, maxWidth: 260 },
   chipOn: { backgroundColor: colors.text },
-  chipText: { color: colors.text, fontSize: 15, fontWeight: '500' },
-  chipTextOn: { color: colors.bg, fontWeight: '700' },
+  chipText: { color: colors.text, fontSize: 15, fontFamily: font.medium },
+  chipTextOn: { color: colors.bg, fontFamily: font.bold },
   list: { padding: 12, paddingBottom: 32 },
-  sectionTitle: { color: colors.text, fontSize: 17, fontWeight: '700', marginTop: 12, marginBottom: 10 },
-  sectionCount: { color: colors.muted, fontWeight: '500' },
+  sectionTitle: { color: colors.text, fontSize: 19, fontFamily: font.display, marginTop: 12, marginBottom: 10 },
+  sectionCount: { color: colors.muted, fontFamily: font.displayMedium },
   row: { flexDirection: 'row', gap: 12, marginBottom: 12 },
   filler: { flex: 1 },
-  empty: { color: colors.muted, textAlign: 'center', marginTop: 40, fontSize: 15 },
+  empty: { color: colors.muted, textAlign: 'center', marginTop: 40, fontFamily: font.regular, fontSize: 15 },
   tile: { flex: 1, backgroundColor: colors.panel, borderRadius: 12, padding: 12, gap: 8 },
   tileTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   logoBox: { flex: 1, height: 40, justifyContent: 'center' },
   logo: { width: '100%', height: '100%' },
-  code: { color: colors.gold, fontSize: 20, fontWeight: '800' },
+  code: { color: colors.gold, fontSize: 22, fontFamily: font.displayBold, letterSpacing: -0.3 },
   star: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', marginTop: -4, marginRight: -4 },
-  starText: { color: colors.muted, fontSize: 20 },
+  starText: { color: colors.muted, fontFamily: font.regular, fontSize: 20 },
   starOn: { color: colors.gold },
-  name: { color: colors.text, fontSize: 15, fontWeight: '500', lineHeight: 20, minHeight: 40 },
-  tag: { color: colors.muted, borderColor: colors.track, borderWidth: 1, alignSelf: 'flex-start', fontSize: 11, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4, overflow: 'hidden' },
+  name: { color: colors.text, fontSize: 15, fontFamily: font.medium, lineHeight: 20, minHeight: 40 },
+  tag: { color: colors.muted, borderColor: colors.track, borderWidth: 1, alignSelf: 'flex-start', fontSize: 11, fontFamily: font.bold, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4, overflow: 'hidden' },
   foot: { gap: 6 },
-  count: { color: colors.muted, fontSize: 13, fontVariant: ['tabular-nums'] },
-  countOn: { color: colors.text, fontWeight: '600' },
+  count: { color: colors.muted, fontFamily: font.regular, fontSize: 13, fontVariant: ['tabular-nums'] },
+  countOn: { color: colors.text, fontFamily: font.semibold },
   bar: { height: 4, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden' },
   barFill: { height: 4, borderRadius: 2, backgroundColor: colors.gold },
 });

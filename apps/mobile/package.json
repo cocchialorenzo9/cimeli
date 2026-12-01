@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.2",
+    "@expo-google-fonts/space-grotesk": "^0.4.1",
     "expo": "~58.1.0",
+    "expo-asset": "~58.0.21",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.22",
+    "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",
     "expo-linking": "~58.0.17",
     "expo-localization": "~58.0.5",

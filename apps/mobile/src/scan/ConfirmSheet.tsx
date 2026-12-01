@@ -14,6 +14,7 @@ import type { Identification, Match } from '../recognition/resolver';
 import { prefillVariant, type Variant } from '../recognition/variants';
 import { cardImageUri } from '../ui/images';
 import { colors } from '../ui/theme';
+import { font } from '../ui/typography';
 
 const ALL_VARIANTS: Variant[] = ['normal', 'holo', 'reverse'];
 
@@ -189,32 +190,32 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '82%', borderTopWidth: 1, borderColor: colors.panel },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, paddingBottom: 4 },
-  title: { color: colors.text, fontSize: 20, fontWeight: '800' },
-  x: { color: colors.muted, fontSize: 20 },
+  title: { color: colors.text, fontSize: 22, fontFamily: font.display },
+  x: { color: colors.muted, fontFamily: font.regular, fontSize: 20 },
   body: { padding: 16, gap: 10, paddingBottom: 36 },
   card: { flexDirection: 'row', gap: 14 },
   art: { width: 120, height: 168 },
   noArt: { backgroundColor: colors.panel, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, gap: 3 },
-  name: { color: colors.text, fontSize: 18, fontWeight: '700' },
-  meta: { color: colors.muted, fontSize: 14 },
-  tag: { color: colors.bg, backgroundColor: colors.gold, alignSelf: 'flex-start', fontSize: 11, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden', marginTop: 4 },
+  name: { color: colors.text, fontSize: 18, fontFamily: font.bold },
+  meta: { color: colors.muted, fontFamily: font.regular, fontSize: 14 },
+  tag: { color: colors.bg, backgroundColor: colors.gold, alignSelf: 'flex-start', fontSize: 11, fontFamily: font.bold, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden', marginTop: 4 },
   spin: { alignSelf: 'flex-start', marginTop: 8 },
-  label: { color: colors.muted, fontSize: 13, marginTop: 4 },
+  label: { color: colors.muted, fontFamily: font.regular, fontSize: 13, marginTop: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, backgroundColor: colors.panel },
   chipOn: { backgroundColor: colors.gold },
-  chipText: { color: colors.muted, fontWeight: '600' },
+  chipText: { color: colors.muted, fontFamily: font.semibold },
   chipTextOn: { color: colors.bg },
   buttons: { gap: 8, marginTop: 6 },
   btn: { borderRadius: 12, paddingVertical: 14, alignItems: 'center', backgroundColor: colors.panel },
   btnPrimary: { backgroundColor: colors.gold },
-  btnText: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  btnText: { color: colors.text, fontSize: 16, fontFamily: font.bold },
   btnTextPrimary: { color: colors.bg },
   dupe: { backgroundColor: colors.panel, borderRadius: 12, padding: 12, gap: 6, marginTop: 6 },
-  error: { color: '#F87171', fontSize: 14 },
-  link: { color: colors.gold, textAlign: 'center', paddingVertical: 8, fontSize: 15 },
-  search: { backgroundColor: colors.panel, color: colors.text, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
+  error: { color: '#F87171', fontFamily: font.regular, fontSize: 14 },
+  link: { color: colors.gold, textAlign: 'center', paddingVertical: 8, fontFamily: font.regular, fontSize: 15 },
+  search: { backgroundColor: colors.panel, color: colors.text, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontFamily: font.regular, fontSize: 16 },
   row: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 4 },
   thumb: { width: 48, height: 67, borderRadius: 4, backgroundColor: colors.panel },
 });

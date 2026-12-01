@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { colors } from './theme';
+import { font } from './typography';
 
 /** Progress ring: owned / total, with the whole-number percentage in the middle. */
 export function CompletionRing({ owned, total, size = 44 }: { owned: number; total: number; size?: number }) {
@@ -26,4 +27,4 @@ export function CompletionRing({ owned, total, size = 44 }: { owned: number; tot
   );
 }
 
-const styles = StyleSheet.create({ pct: { flex: 1, textAlign: 'center', textAlignVertical: 'center', lineHeight: 44, color: colors.text, fontSize: 11, fontWeight: '700' } });
+const styles = StyleSheet.create({ pct: { flex: 1, textAlign: 'center', textAlignVertical: 'center', lineHeight: 44, color: colors.text, fontSize: 11, fontFamily: font.bold } });

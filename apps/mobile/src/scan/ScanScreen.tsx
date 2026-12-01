@@ -13,6 +13,7 @@ import { createStabilizer } from '../recognition/stabilizer';
 import { colors } from '../ui/theme';
 import { ConfirmSheet } from './ConfirmSheet';
 import { identifyStable, loadSetInfos } from './pipeline';
+import { font } from '../ui/typography';
 
 /**
  * Camera + OCR -> vote on the printed code -> identify in the local catalogue -> "Is this:" sheet.
@@ -138,19 +139,19 @@ const rect = (b: { left: number; top: number; right: number; bottom: number }) =
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  msg: { color: colors.text, fontSize: 18, fontWeight: '700', textAlign: 'center' },
-  why: { color: colors.muted, fontSize: 15, textAlign: 'center', marginTop: 8, maxWidth: 300 },
+  msg: { color: colors.text, fontSize: 20, fontFamily: font.display, textAlign: 'center' },
+  why: { color: colors.muted, fontFamily: font.regular, fontSize: 15, textAlign: 'center', marginTop: 8, maxWidth: 300 },
   allow: { marginTop: 20, backgroundColor: colors.gold, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 24 },
-  allowText: { color: colors.bg, fontSize: 16, fontWeight: '700' },
-  searchLink: { color: colors.text, fontSize: 15, textAlign: 'center', textDecorationLine: 'underline', paddingVertical: 6 },
+  allowText: { color: colors.bg, fontSize: 16, fontFamily: font.bold },
+  searchLink: { color: colors.text, fontFamily: font.regular, fontSize: 15, textAlign: 'center', textDecorationLine: 'underline', paddingVertical: 6 },
   guide: { borderColor: colors.gold, borderWidth: 2, borderRadius: 12 },
   line: { borderColor: '#60A5FA', borderWidth: 1 },
   hintBar: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16, paddingBottom: 28, backgroundColor: '#0C0B10CC', gap: 8 },
-  added: { alignSelf: 'center', color: colors.bg, backgroundColor: colors.good, fontSize: 15, fontWeight: '700', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, overflow: 'hidden', maxWidth: '100%' },
-  hint: { color: colors.gold, fontSize: 18, fontWeight: '700', textAlign: 'center' },
+  added: { alignSelf: 'center', color: colors.bg, backgroundColor: colors.good, fontSize: 15, fontFamily: font.bold, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, overflow: 'hidden', maxWidth: '100%' },
+  hint: { color: colors.gold, fontSize: 19, fontFamily: font.display, textAlign: 'center' },
   raw: { color: colors.muted, fontFamily: 'Menlo', fontSize: 12 },
   dev: { flexDirection: 'row', gap: 8 },
   devInput: { flex: 1, backgroundColor: colors.panel, color: colors.text, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
   devBtn: { backgroundColor: colors.gold, borderRadius: 8, paddingHorizontal: 16, justifyContent: 'center' },
-  devBtnText: { color: colors.bg, fontWeight: '700' },
+  devBtnText: { color: colors.bg, fontFamily: font.bold },
 });

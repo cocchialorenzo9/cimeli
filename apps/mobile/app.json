@@ -29,7 +29,9 @@
       "expo-dev-client",
       "expo-router",
       "expo-image",
-      "expo-localization"
+      "expo-localization",
+      "expo-font",
+      "expo-asset"
     ],
     "scheme": "cimeli"
   }

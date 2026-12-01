@@ -8,6 +8,7 @@ import type { Db } from '../db/types';
 import { cardImageUri } from '../ui/images';
 import { Segmented } from '../ui/Segmented';
 import { colors } from '../ui/theme';
+import { font } from '../ui/typography';
 
 type Tab = 'cards' | 'history';
 
@@ -79,7 +80,7 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.panel, borderRadius: 12, padding: 8 },
   thumb: { width: 44, height: 62, borderRadius: 4, backgroundColor: colors.bg },
   info: { flex: 1, gap: 2 },
-  name: { color: colors.text, fontSize: 16, fontWeight: '600' },
-  sub: { color: colors.muted, fontSize: 13 },
-  right: { color: colors.muted, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  name: { color: colors.text, fontSize: 16, fontFamily: font.semibold },
+  sub: { color: colors.muted, fontFamily: font.regular, fontSize: 13 },
+  right: { color: colors.muted, fontSize: 14, fontFamily: font.semibold, fontVariant: ['tabular-nums'] },
 });
