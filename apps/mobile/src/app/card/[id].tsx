@@ -1,7 +1,19 @@
-import { useLocalSearchParams } from 'expo-router';
-import { Placeholder } from '../../ui/Placeholder';
+import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useDb } from '../../db/DbContext';
+import type { Lang } from '../../db/schema';
+import { CardPageScreen } from '../../screens/CardPageScreen';
+import { colors } from '../../ui/theme';
 
 export default function CardPage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return <Placeholder title={id} />;
+  const { id, lang } = useLocalSearchParams<{ id: string; lang: Lang }>();
+  const db = useDb();
+  const [refreshKey, setRefreshKey] = useState(0);
+  useFocusEffect(useCallback(() => setRefreshKey((k) => k + 1), []));
+  return (
+    <>
+      <Stack.Screen options={{ headerShown: true, title: '', headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.gold }} />
+      <CardPageScreen db={db} cardId={id} lang={lang} refreshKey={refreshKey} />
+    </>
+  );
 }
