@@ -14,12 +14,14 @@
     "vision-camera-ocr-plugin": "^5.0.12"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.7",
     "@types/react": "~19.3.0",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
     "patch-package": "^8.0.1",
+    "test-renderer": "^1.3.1",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -30,8 +32,5 @@
     "test": "jest",
     "postinstall": "patch-package"
   },
-  "private": true,
-  "jest": {
-    "preset": "jest-expo"
-  }
+  "private": true
 }

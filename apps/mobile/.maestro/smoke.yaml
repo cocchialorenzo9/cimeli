@@ -1,0 +1,6 @@
+# Empty flow: proves Maestro can install and launch the app on the iOS simulator.
+# Real flows (first launch, scan -> add, ambiguous -> chooser) arrive with the screens (T5).
+# Run: maestro test apps/mobile/.maestro/   (needs an iOS simulator with the dev build installed)
+appId: com.cocchial.raccolta.dev
+---
+- launchApp

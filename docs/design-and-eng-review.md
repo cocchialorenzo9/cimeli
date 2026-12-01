@@ -1067,7 +1067,7 @@ Synthesized from this review's findings. Each task derives from a specific findi
   - Surfaced by: Code quality — D11g/h; design screens
   - Files: apps/mobile/src/screens/
   - Verify: Maestro flows on the iOS simulator: first launch → checklist; scan → add → Owned; ambiguous → chooser
-- [ ] **T6 (P2, human: ~2h / CC: ~10min)** — tooling — Jest + RNTL + Maestro (iOS) setup
+- [x] **T6 (P2, human: ~2h / CC: ~10min)** — tooling — Jest + RNTL + Maestro (iOS) setup
   - Surfaced by: Tests — R7/D12
   - Files: apps/mobile/jest.config.js, .maestro/
   - Verify: `npx jest` and `maestro test .maestro/` run green on an empty test
