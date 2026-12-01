@@ -1,0 +1,128 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { LayoutChangeEvent, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
+import type { Lang } from '../db/schema';
+import type { Db } from '../db/types';
+import { detectPrintedLang } from '../recognition/lang';
+import { useOcrOutput, type OcrFrame } from '../recognition/OcrRecognizer';
+import { readFrame, type SetInfo } from '../recognition/resolve';
+import type { Identification, Match } from '../recognition/resolver';
+import { guideRect, linesInside, roiOf, viewToImage, type OcrLine, type Size } from '../recognition/roi';
+import { createStabilizer } from '../recognition/stabilizer';
+import { colors } from '../ui/theme';
+import { ConfirmSheet } from './ConfirmSheet';
+import { identifyStable, loadSetInfos } from './pipeline';
+
+/**
+ * Camera + OCR -> vote on the printed code -> identify in the local catalogue -> "Is this:" sheet.
+ * While the sheet is open OCR is paused, so the result cannot change under the user's thumb.
+ */
+export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boolean; onOpenCard: (card: Match) => void }) {
+  const { t } = useTranslation();
+  const { hasPermission, requestPermission } = useCameraPermission();
+  const device = useCameraDevice('back');
+  const [view, setView] = useState<Size>({ w: 1, h: 1 });
+  const [result, setResult] = useState<Identification | null>(null);
+  const [debugOn, setDebugOn] = useState(false);
+  const [strip, setStrip] = useState<OcrLine[]>([]);
+  const [imageSize, setImageSize] = useState<Size | null>(null);
+  const [debugText, setDebugText] = useState('');
+
+  const stab = useRef(createStabilizer());
+  const paused = useRef(false);
+  const printedLang = useRef<Lang | null>(null);
+  const sets = useRef<SetInfo[]>([]);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  // the camera callback may be captured once by the hook, so it reads this through a ref
+  const debugRef = useRef(false);
+  debugRef.current = debugOn;
+
+  useEffect(() => { loadSetInfos(db).then((s) => { sets.current = s; }); }, [db]);
+  useEffect(() => { if (!hasPermission) requestPermission(); }, [hasPermission]);
+
+  const reset = () => {
+    stab.current = createStabilizer();
+    printedLang.current = null;
+    paused.current = false;
+    setResult(null);
+  };
+
+  /** One frame of recognised text (from the camera, or typed in the dev box). */
+  const onText = (text: string) => {
+    if (paused.current) return;
+    printedLang.current = detectPrintedLang(text) ?? printedLang.current;
+    const stable = stab.current.push(readFrame(text, sets.current), Date.now());
+    if (!stable) return;
+    paused.current = true;
+    identifyStable(db, stable, printedLang.current).then((r) => (paused.current ? setResult(r) : undefined)).catch(() => { paused.current = false; });
+  };
+
+  const { output } = useOcrOutput((f: OcrFrame) => {
+    onText(f.text);
+    if (!debugRef.current) return;
+    const img = f.image;
+    setDebugText(`lines ${f.lines.length} | image ${img ? img.w + 'x' + img.h : '?'}`);
+    if (!img) return;
+    setImageSize(img);
+    setStrip(linesInside(f.lines, roiOf(viewToImage(viewRef.current, img).toImage(guideRect(viewRef.current))), 6));
+  }, (e) => setDebugText('OCR error: ' + e.message));
+
+  const guide = useMemo(() => guideRect(view), [view]);
+  const toView = useMemo(() => (imageSize ? viewToImage(view, imageSize).toView : null), [view, imageSize]);
+  const onLayout = (e: LayoutChangeEvent) => setView({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
+  const canScan = hasPermission && device != null;
+
+  return (
+    <View style={styles.root} onLayout={onLayout}>
+      {canScan && <Camera style={StyleSheet.absoluteFill} isActive={focused} device={device} outputs={[output]} />}
+      {canScan && <View pointerEvents="none" style={[styles.guide, rect(guide)]} />}
+      {canScan && debugOn && toView && strip.map((l, i) => <View key={i} pointerEvents="none" style={[styles.line, rect(toView(l.box))]} />)}
+      {!canScan && <View style={styles.center}><Text style={styles.msg}>{!hasPermission ? t('scan.cameraPermission') : t('scan.noCamera')}</Text></View>}
+      {!result && (
+        <View style={styles.hintBar}>
+          <Pressable onLongPress={() => setDebugOn((d) => !d)} delayLongPress={800}><Text style={styles.hint}>{t('scan.hint')}</Text></Pressable>
+          {debugOn && <Text style={styles.raw}>{strip.map((l) => l.text).join('\n') || '–'}{'\n'}{debugText}</Text>}
+          {__DEV__ && <DevReading onText={(text) => { for (let i = 0; i < 3; i++) onText(text); }} />}
+        </View>
+      )}
+      {result && (
+        <ConfirmSheet
+          db={db}
+          identification={result}
+          onClose={reset}
+          onAdded={(scanNext, card) => { reset(); if (!scanNext) onOpenCard(card); }}
+        />
+      )}
+    </View>
+  );
+}
+
+/** Development only: types a code line as if the camera had read it (the iOS Simulator has no camera). */
+function DevReading({ onText }: { onText: (text: string) => void }) {
+  const [text, setText] = useState('SV8 031/106');
+  return (
+    <View style={styles.dev}>
+      <TextInput value={text} onChangeText={setText} style={styles.devInput} autoCapitalize="characters" autoCorrect={false} accessibilityLabel="dev code line" />
+      <Pressable accessibilityRole="button" accessibilityLabel="dev read" style={styles.devBtn} onPress={() => onText(text)}><Text style={styles.devBtnText}>Read</Text></Pressable>
+    </View>
+  );
+}
+
+const rect = (b: { left: number; top: number; right: number; bottom: number }) => ({ position: 'absolute' as const, left: b.left, top: b.top, width: b.right - b.left, height: b.bottom - b.top });
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  msg: { color: colors.text, fontSize: 18, textAlign: 'center' },
+  guide: { borderColor: colors.gold, borderWidth: 2, borderRadius: 12 },
+  line: { borderColor: '#60A5FA', borderWidth: 1 },
+  hintBar: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16, paddingBottom: 28, backgroundColor: '#0C0B10CC', gap: 8 },
+  hint: { color: colors.gold, fontSize: 18, fontWeight: '700', textAlign: 'center' },
+  raw: { color: colors.muted, fontFamily: 'Menlo', fontSize: 12 },
+  dev: { flexDirection: 'row', gap: 8 },
+  devInput: { flex: 1, backgroundColor: colors.panel, color: colors.text, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 },
+  devBtn: { backgroundColor: colors.gold, borderRadius: 8, paddingHorizontal: 16, justifyContent: 'center' },
+  devBtnText: { color: colors.bg, fontWeight: '700' },
+});

@@ -1,7 +1,7 @@
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
 import type { Db } from '../db/types';
-import { listSeriesChips, listSets } from './sets';
+import { getSetName, listSeriesChips, listSets, searchCards } from './sets';
 
 let db: Db;
 const addSet = (id: string, lang: string, name: string, serie: string | null, total = 10) =>
@@ -62,5 +62,31 @@ describe('listSeriesChips', () => {
 
   it('is empty when no set has a series', async () => {
     expect(await listSeriesChips(db, 'ja', [])).toEqual([]);
+  });
+});
+
+describe('getSetName / searchCards', () => {
+  beforeEach(async () => {
+    await db.run("INSERT INTO CatalogCard (id, lang, setId, localId, name) VALUES ('SV8-031','ja','SV8','031','ピカチュウex'), ('sv01-031','en','sv01','031','Pikachu'), ('sv01-040','en','sv01','040','Pikachu ex'), ('sv01-100','en','sv01','100','100% Chansey_')");
+  });
+
+  it('getSetName prefers the language, then English', async () => {
+    expect(await getSetName(db, 'sv01', 'it')).toBe('Scarlatto');
+    expect(await getSetName(db, 'sv01', 'ja')).toBe('Scarlet');
+    expect(await getSetName(db, 'nope', 'en')).toBeNull();
+  });
+
+  it('finds by name fragment and by number', async () => {
+    expect((await searchCards(db, 'pikachu')).map((c) => c.id).sort()).toEqual(['sv01-031', 'sv01-040']);
+    expect((await searchCards(db, 'ピカ')).map((c) => c.id)).toEqual(['SV8-031']);
+    expect((await searchCards(db, '31')).map((c) => c.id).sort()).toEqual(['SV8-031', 'sv01-031']);
+  });
+
+  it('treats % and _ literally, ignores 1-letter text, and respects the limit', async () => {
+    expect((await searchCards(db, '100%')).map((c) => c.id)).toEqual(['sv01-100']);
+    expect((await searchCards(db, 'y_')).map((c) => c.id)).toEqual(['sv01-100']); // a literal underscore
+    expect(await searchCards(db, 'pika_hu')).toEqual([]); // not a wildcard
+    expect(await searchCards(db, 'p')).toEqual([]);
+    expect(await searchCards(db, 'pikachu', 1)).toHaveLength(1);
   });
 });

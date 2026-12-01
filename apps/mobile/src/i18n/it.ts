@@ -18,4 +18,11 @@ export const it: typeof en = {
     priceNoLow: 'Trend Cardmarket {{trend}} · tutte le lingue · agg. {{date}}',
     noPrice: 'Nessun prezzo Cardmarket', offline: 'Dettagli non disponibili offline.', notFound: 'Carta non trovata.',
   },
+  scan: {
+    hint: 'Inquadra la carta', cameraPermission: 'Serve il permesso per la fotocamera', noCamera: 'Nessuna fotocamera disponibile',
+    isThis: 'È questa:', pickOne: 'Quale è?', notIdentified: 'Non identificata', search: 'Cerca per nome o numero',
+    noResults: 'Nessuna carta trovata.', add: 'Aggiungi', addNext: 'Aggiungi + scansiona la prossima', notThis: 'Non è questa', close: 'Chiudi',
+    alreadyHave: 'Hai già questa carta ({{quantity}}).', addAnother: 'Aggiungine un\'altra', cancel: 'Annulla', variant: 'Variante',
+    enOnly: 'Solo EN', error: 'Impossibile salvare la carta. Riprova.',
+  },
 };

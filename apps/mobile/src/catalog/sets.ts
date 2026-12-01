@@ -44,3 +44,25 @@ export async function listSeriesChips(db: Db, lang: Lang, sets: SetListItem[]): 
     if (used.has(r.id) && !chips.has(r.id)) chips.set(r.id, { id: r.id, name: r.name, position: r.position });
   return [...chips.values()].sort((a, b) => b.position - a.position).map(({ id, name }) => ({ id, name }));
 }
+
+/** Set name in the given language, else English, else any (null if the set is unknown). */
+export async function getSetName(db: Db, setId: string, lang: Lang): Promise<string | null> {
+  const rows = await db.all<{ lang: string; name: string }>('SELECT lang, name FROM CatalogSet WHERE id = ?', [setId]);
+  return (rows.find((r) => r.lang === lang) ?? rows.find((r) => r.lang === 'en') ?? rows[0])?.name ?? null;
+}
+
+export type CardHit = { id: string; lang: Lang; setId: string; localId: string; name: string; imageUrl: string | null };
+
+/** Manual search: card name contains the text, or the local number equals it ("31" finds 031). Max 30 hits, newest sets first. */
+export async function searchCards(db: Db, query: string, limit = 30): Promise<CardHit[]> {
+  const q = query.trim();
+  if (q.length < 2 && !/^\d+$/.test(q)) return [];
+  const like = `%${q.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+  const asNumber = /^\d+$/.test(q) ? String(Number(q)) : null;
+  return db.all<CardHit>(
+    `SELECT id, lang, setId, localId, name, imageUrl FROM CatalogCard
+     WHERE name LIKE ? ESCAPE '\\' OR (? IS NOT NULL AND localId NOT GLOB '*[^0-9]*' AND CAST(localId AS INTEGER) = CAST(? AS INTEGER))
+     ORDER BY rowid DESC LIMIT ?`,
+    [like, asNumber, asNumber, limit],
+  );
+}

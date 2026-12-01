@@ -16,4 +16,11 @@ export const en = {
     priceNoLow: 'Cardmarket trend {{trend}} · all languages · updated {{date}}',
     noPrice: 'No Cardmarket price', offline: 'Details unavailable offline.', notFound: 'Card not found.',
   },
+  scan: {
+    hint: 'Fit the card in the frame', cameraPermission: 'Camera permission needed', noCamera: 'No camera available',
+    isThis: 'Is this:', pickOne: 'Which one is it?', notIdentified: 'Not identified', search: 'Search by name or number',
+    noResults: 'No cards found.', add: 'Add', addNext: 'Add + scan next', notThis: 'Not this one', close: 'Close',
+    alreadyHave: 'You already have this card ({{quantity}}).', addAnother: 'Add another', cancel: 'Cancel', variant: 'Variant',
+    enOnly: 'EN only', error: "Couldn't save the card. Try again.",
+  },
 };
