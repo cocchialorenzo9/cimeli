@@ -21,7 +21,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', backgroundColor: colors.panel, borderRadius: 10, padding: 3 },
   seg: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 8 },
-  segOn: { backgroundColor: colors.gold },
+  segOn: { backgroundColor: colors.track },
   label: { color: colors.muted, fontWeight: '600' },
-  labelOn: { color: colors.bg },
+  labelOn: { color: colors.text, fontWeight: '700' },
 });

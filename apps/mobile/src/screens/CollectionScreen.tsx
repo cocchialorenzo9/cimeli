@@ -81,5 +81,5 @@ const styles = StyleSheet.create({
   info: { flex: 1, gap: 2 },
   name: { color: colors.text, fontSize: 16, fontWeight: '600' },
   sub: { color: colors.muted, fontSize: 13 },
-  right: { color: colors.gold, fontSize: 15, fontWeight: '700' },
+  right: { color: colors.muted, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
 });
