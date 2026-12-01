@@ -17,6 +17,7 @@ export const en = {
     noPrice: 'No Cardmarket price', offline: 'Details unavailable offline.', notFound: 'Card not found.',
   },
   scan: {
+    allowCamera: 'Allow camera', openSettings: 'Open Settings', cameraWhy: 'Cimeli reads the code printed at the bottom of each card.', findCard: 'Find a card',
     hint: 'Fit the card in the frame', cameraPermission: 'Camera permission needed', noCamera: 'No camera available',
     isThis: 'Is this:', pickOne: 'Which one is it?', notIdentified: 'Not identified', search: 'Search by name or number',
     noResults: 'No cards found.', add: 'Add', addNext: 'Add + scan next', notThis: 'Not this one', close: 'Close',

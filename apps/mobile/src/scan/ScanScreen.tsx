@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutChangeEvent, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { LayoutChangeEvent, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
 import type { Lang } from '../db/schema';
@@ -20,10 +20,11 @@ import { identifyStable, loadSetInfos } from './pipeline';
  */
 export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boolean; onOpenCard: (card: Match) => void }) {
   const { t } = useTranslation();
-  const { hasPermission, requestPermission } = useCameraPermission();
+  const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
   const device = useCameraDevice('back');
   const [view, setView] = useState<Size>({ w: 1, h: 1 });
   const [result, setResult] = useState<Identification | null>(null);
+  const [manual, setManual] = useState(false);
   const [debugOn, setDebugOn] = useState(false);
   const [strip, setStrip] = useState<OcrLine[]>([]);
   const [imageSize, setImageSize] = useState<Size | null>(null);
@@ -48,7 +49,14 @@ export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boole
     stab.current = createStabilizer();
     printedLang.current = null;
     paused.current = false;
+    setManual(false);
     setResult(null);
+  };
+
+  const openSearch = () => {
+    paused.current = true;
+    setManual(true);
+    setResult({ kind: 'none' });
   };
 
   /** One frame of recognised text (from the camera, or typed in the dev box). */
@@ -81,12 +89,23 @@ export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boole
       {canScan && <Camera style={StyleSheet.absoluteFill} isActive={focused} device={device} outputs={[output]} />}
       {canScan && <View pointerEvents="none" style={[styles.guide, rect(guide)]} />}
       {canScan && debugOn && toView && strip.map((l, i) => <View key={i} pointerEvents="none" style={[styles.line, rect(toView(l.box))]} />)}
-      {!canScan && <View style={styles.center}><Text style={styles.msg}>{!hasPermission ? t('scan.cameraPermission') : t('scan.noCamera')}</Text></View>}
+      {!canScan && (
+        <View style={styles.center}>
+          <Text style={styles.msg}>{!hasPermission ? t('scan.cameraPermission') : t('scan.noCamera')}</Text>
+          {!hasPermission && <Text style={styles.why}>{t('scan.cameraWhy')}</Text>}
+          {!hasPermission && (
+            <Pressable accessibilityRole="button" style={styles.allow} onPress={() => (canRequestPermission ? requestPermission() : Linking.openSettings())}>
+              <Text style={styles.allowText}>{canRequestPermission ? t('scan.allowCamera') : t('scan.openSettings')}</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
       {!result && (
         <View style={styles.hintBar}>
           {added && <Text accessibilityLiveRegion="polite" style={styles.added} numberOfLines={1}>{t('scan.added', { name: added })}</Text>}
           <Pressable onLongPress={() => setDebugOn((d) => !d)} delayLongPress={800}><Text style={styles.hint}>{t('scan.hint')}</Text></Pressable>
           {debugOn && <Text style={styles.raw}>{strip.map((l) => l.text).join('\n') || '–'}{'\n'}{debugText}</Text>}
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={openSearch}><Text style={styles.searchLink}>{t('scan.search')}</Text></Pressable>
           {__DEV__ && <DevReading onText={(text) => { for (let i = 0; i < 3; i++) onText(text); }} />}
         </View>
       )}
@@ -94,6 +113,7 @@ export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boole
         <ConfirmSheet
           db={db}
           identification={result}
+          manual={manual}
           onClose={reset}
           onAdded={(scanNext, card) => { reset(); if (scanNext) setAdded(card.name); else onOpenCard(card); }}
         />
@@ -118,7 +138,11 @@ const rect = (b: { left: number; top: number; right: number; bottom: number }) =
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  msg: { color: colors.text, fontSize: 18, textAlign: 'center' },
+  msg: { color: colors.text, fontSize: 18, fontWeight: '700', textAlign: 'center' },
+  why: { color: colors.muted, fontSize: 15, textAlign: 'center', marginTop: 8, maxWidth: 300 },
+  allow: { marginTop: 20, backgroundColor: colors.gold, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 24 },
+  allowText: { color: colors.bg, fontSize: 16, fontWeight: '700' },
+  searchLink: { color: colors.text, fontSize: 15, textAlign: 'center', textDecorationLine: 'underline', paddingVertical: 6 },
   guide: { borderColor: colors.gold, borderWidth: 2, borderRadius: 12 },
   line: { borderColor: '#60A5FA', borderWidth: 1 },
   hintBar: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16, paddingBottom: 28, backgroundColor: '#0C0B10CC', gap: 8 },

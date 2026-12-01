@@ -19,6 +19,7 @@ export const it: typeof en = {
     noPrice: 'Nessun prezzo Cardmarket', offline: 'Dettagli non disponibili offline.', notFound: 'Carta non trovata.',
   },
   scan: {
+    allowCamera: 'Consenti la fotocamera', openSettings: 'Apri Impostazioni', cameraWhy: 'Cimeli legge il codice stampato in fondo a ogni carta.', findCard: 'Trova una carta',
     hint: 'Inquadra la carta', cameraPermission: 'Serve il permesso per la fotocamera', noCamera: 'Nessuna fotocamera disponibile',
     isThis: 'È questa:', pickOne: 'Quale è?', notIdentified: 'Non identificata', search: 'Cerca per nome o numero',
     noResults: 'Nessuna carta trovata.', add: 'Aggiungi', addNext: 'Aggiungi + scansiona la prossima', notThis: 'Non è questa', close: 'Chiudi',

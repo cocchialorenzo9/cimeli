@@ -24,9 +24,11 @@ const matchFromHit = (h: CardHit): Match => ({
  * The "Is this:" confirmation. One identified card goes straight to the question; several candidates
  * are listed first; nothing identified (or "not this one") falls back to manual search. History is written only on Add.
  */
-export function ConfirmSheet({ db, identification, fetchJson = tcgdexFetch, onClose, onAdded }: {
+export function ConfirmSheet({ db, identification, manual = false, fetchJson = tcgdexFetch, onClose, onAdded }: {
   db: Db;
   identification: Identification;
+  /** opened from "Search by name or number", not from a scan */
+  manual?: boolean;
   fetchJson?: FetchJson;
   onClose: () => void;
   /** the card was saved; `scanNext` is true for "Add + scan next" */
@@ -89,7 +91,7 @@ export function ConfirmSheet({ db, identification, fetchJson = tcgdexFetch, onCl
   const artUri = selected ? cardImageUri(selected.imageUrl, 'high') : null;
   const artSource = useMemo(() => (artUri ? { uri: artUri } : undefined), [artUri]);
   const options: Variant[] = detail && detail.variants.length > 0 ? detail.variants : ALL_VARIANTS.includes(variant) ? ALL_VARIANTS : [...ALL_VARIANTS, variant];
-  const title = selected ? t('scan.isThis') : identification.kind === 'candidates' ? t('scan.pickOne') : t('scan.notIdentified');
+  const title = selected ? t('scan.isThis') : identification.kind === 'candidates' ? t('scan.pickOne') : manual ? t('scan.findCard') : t('scan.notIdentified');
 
   return (
     <View style={styles.wrap} pointerEvents="box-none">
