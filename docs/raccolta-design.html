@@ -1,0 +1,312 @@
+<title>Raccolta MVP Design</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column with a sticky section index on wide screens; collector's-binder dark first, gold accent from the Raccolta canvas */
+:root {
+  --bg: #0C0B10; --surface: #16151C; --surface-2: #121117; --line: #2A2833;
+  --fg: #F4F1EA; --muted: #A39FB0; --accent: #D9B26A; --good: #4CC38A; --warn: #E2774B;
+  --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #F7F5F0; --surface: #FFFFFF; --surface-2: #EFECE4; --line: #DDD8CC;
+  --fg: #19171F; --muted: #5E5A68; --accent: #8A6418; --good: #1E7A4E; --warn: #B04A1F; color-scheme: light } }
+:root[data-theme="light"] {
+  --bg: #F7F5F0; --surface: #FFFFFF; --surface-2: #EFECE4; --line: #DDD8CC;
+  --fg: #19171F; --muted: #5E5A68; --accent: #8A6418; --good: #1E7A4E; --warn: #B04A1F; color-scheme: light }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15.5px; line-height: 1.6; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } nav.toc { display: none; } }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 13px; }
+nav.toc a { display: block; padding: 5px 0 5px 12px; color: var(--muted); text-decoration: none; border-left: 1px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); border-left-color: var(--accent); outline: none; }
+main { min-width: 0; max-width: 72ch; }
+header.top { display: flex; flex-direction: column; gap: 12px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -0.5px; margin: 0; text-wrap: balance; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip.ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); }
+.chip.gold { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+section { padding-top: 36px; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0 0 12px; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 16px; margin: 24px 0 8px; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+strong { color: var(--fg); font-weight: 600; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+.lede { font-size: 17px; color: var(--fg); }
+.muted { color: var(--muted); }
+.callout { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 16px 0; }
+.callout.key { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.callout h3 { margin-top: 0; }
+.price { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 16px 0; }
+.price div { background: var(--surface-2); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.price span { font-size: 12px; color: var(--muted); }
+.price b { font-family: var(--display); font-size: 22px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .price { grid-template-columns: minmax(0, 1fr); } }
+pre { font-family: var(--mono); font-size: 12.5px; line-height: 1.55; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; margin: 12px 0 16px; color: var(--fg); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 12px 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 520px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+.tag { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.tag.chosen { color: var(--bg); background: var(--accent); }
+.tag.kept { color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 45%, transparent); }
+.tag.out { color: var(--muted); border: 1px solid var(--line); }
+.screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+.screen { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.screen .n { font-family: var(--display); font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); }
+.screen b { font-size: 14.5px; }
+.screen span { font-size: 13px; color: var(--muted); }
+.deadline { display: flex; gap: 14px; align-items: flex-start; }
+.deadline .date { flex-shrink: 0; font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); border-radius: 10px; padding: 6px 10px; text-align: center; line-height: 1.2; }
+details { border-top: 1px solid var(--line); padding: 10px 0; }
+details summary { cursor: pointer; font-weight: 500; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+a { color: var(--accent); }
+.foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Sections">
+    <a href="#v1">v1 build</a>
+    <a href="#problem">Problem</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#premises">Premises</a>
+    <a href="#facts">Verified facts</a>
+    <a href="#approach">Approach</a>
+    <a href="#recognition">Recognition</a>
+    <a href="#data">Data model</a>
+    <a href="#screens">Screens</a>
+    <a href="#success">Success criteria</a>
+    <a href="#distribution">Distribution</a>
+    <a href="#open">Open questions</a>
+    <a href="#assignment">Assignment</a>
+    <a href="#review">Review notes</a>
+  </nav>
+
+  <main>
+    <header class="top">
+      <span class="brand">Raccolta</span>
+      <h1>A personal Pokédex of your own cards</h1>
+      <div class="meta">
+        <span class="chip ok">Approved · 29 Nov 2026</span>
+        <span class="chip ok">Eng review cleared · 30 Nov</span>
+        <span class="chip">React Native + Expo</span>
+        <span class="chip">v1: iPhone, just you</span>
+        <span class="chip gold">Kill line 31 Jan 2027</span>
+      </div>
+    </header>
+
+    <section id="v1">
+      <h2>v1: what gets built first</h2>
+      <div class="callout key">
+        <p><strong>One engine, your iPhone, just you.</strong> The phone reads the printed code at the bottom of the card (for example <code>SV2a 006/165</code>) with Apple's text reader and finds it in a downloaded catalogue. No server, no keys, works offline. Older cards without a set code fall back to manual search.</p>
+        <p style="margin:0">Android, testers, the paid card service, the Claude reader and the on-device model come in later rounds. Your 6 Dec test decides whether the paid service joins: at least 14 of 20 exact set + number.</p>
+      </div>
+      <ol>
+        <li><strong>Day-1 spike:</strong> an Expo dev build on your iPhone reads the code line of one of your Japanese cards.</li>
+        <li><strong>Catalogue:</strong> Japanese, Italian and English lists from TCGdex in 3 requests (about 5 MB), without TCG Pocket's digital cards.</li>
+        <li><strong>Matcher:</strong> printed code → card, auto-accept only when certain, otherwise a short list or search.</li>
+        <li><strong>Screens:</strong> Espansioni, Pagina espansione, Scan, Collezione, and a basic Pagina carta.</li>
+        <li><strong>Tests:</strong> Jest for the rules, Maestro on the iOS simulator for the three main flows.</li>
+      </ol>
+    </section>
+
+    <section id="problem">
+      <h2>Problem</h2>
+      <p class="lede">A collector holding Italian and other EU-language cards has no pleasant way to keep a catalogue of what they own: which printing, which language, which variant, and which cards of a set are still missing.</p>
+      <p>The MVP: point the camera at a card and the exact printing lands in "my dex". Every expansion can be browsed as a checklist, filtered to the cards you have scanned. <strong>The product is the catalogue UX.</strong> Market value is secondary metadata on each card.</p>
+    </section>
+
+    <section id="evidence">
+      <h2>Evidence and status quo</h2>
+      <ul>
+        <li>1-2 people in the sector have shown interest. No names, usage or payment yet. <strong>Interest, not demand.</strong></li>
+        <li>Today they identify and price cards by searching each one on Cardmarket by hand.</li>
+        <li>How they <em>catalogue</em> their own collection is not yet known. The assignment finds out.</li>
+      </ul>
+    </section>
+
+    <section id="premises">
+      <h2>Premises</h2>
+      <ol>
+        <li><strong>First user is a collector holding EU-language cards.</strong> Kept against a second opinion that argued for trade professionals: "the point of the app should be the UX to give the collectors an easy way to have their own pokedex."</li>
+        <li><strong>The scan is the fastest way in.</strong> Browsing your dex and completing sets is what brings people back.</li>
+        <li><strong>Price is metadata.</strong> Cardmarket trend and low for the chosen variant, labeled "all languages". No P/L, cost basis or charts in v1.</li>
+        <li><strong>Recognition is rented</strong> behind a swappable interface. Anything uncertain is confirmed with one tap, never guessed.</li>
+        <li><strong>Distribution</strong> is Play internal testing for the contacts. No public launch yet.</li>
+      </ol>
+    </section>
+
+    <section id="facts">
+      <h2>Verified facts</h2>
+      <p class="muted">From live calls to the TCGdex API on 29 Nov 2026.</p>
+      <p>One free, keyless call (<code>/v2/it/cards/base1-4</code>) returns artist, rarity, set, variant flags and, per variant, the Cardmarket product ID with <code>trend</code>, <code>low</code>, <code>avg1/7/30</code>, updated daily.</p>
+      <div class="price" role="group" aria-label="Base Set Charizard, Cardmarket trend by language and variant">
+        <div><span>Charizard · IT · unlimited holo</span><b>€400.13</b></div>
+        <div><span>Charizard · EN · unlimited holo</span><b>€400.13</b></div>
+        <div><span>Charizard · 1st Ed. shadowless</span><b>€3,096</b></div>
+      </div>
+      <div class="callout key">
+        <h3>What this means</h3>
+        <p>Cardmarket prices are per product, not per language: the Italian and English cards share product 273699 and one price. Variant moves value about 8x. So the variant picker matters more than the price line, and a language-correct price is out of scope for v1.</p>
+      </div>
+      <ul>
+        <li>Mapping TCGdex to Cardmarket, an open question in the research doc, is solved by <code>variants_detailed[].thirdParty.cardmarket</code>.</li>
+        <li>Modern cards print <code>SVI IT 001/198</code>. TCGdex sets carry <code>abbreviation.official: "SVI"</code>, so a printed code maps to a set.</li>
+        <li>TCGdex has 194 sets in Italian and 221 in English. The app falls back to English, tagged "EN only".</li>
+        <li><code>pricing</code> can be missing. The UI shows "no Cardmarket price", never €0.</li>
+      </ul>
+    </section>
+
+    <section id="approach">
+      <h2>Approach</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Option</th><th>What it is</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><strong>A · Phone text reader</strong></td><td>Apple Vision (later ML Kit on Android) reads set code, language and number, matched against the downloaded catalogue. Free and offline, weaker on vintage.</td><td><span class="tag chosen">v1</span></td></tr>
+          <tr><td><strong>C · Rented API + proxy</strong></td><td>Photo to CardSight through one AWS Lambda with DynamoDB. Joins only if the 6 Dec test hits 14/20.</td><td><span class="tag kept">Round 2</span></td></tr>
+          <tr><td><strong>External LLM</strong></td><td>Claude Haiku 5.5 reads printed fields through the proxy, with its own caps. Compared first by a script on the 20 test photos.</td><td><span class="tag kept">Later</span></td></tr>
+          <tr><td><strong>On-device model</strong></td><td>Gemma on Android via LiteRT-LM; Gemini Nano and Apple's model after that. Validated against TCGdex.</td><td><span class="tag kept">Later</span></td></tr>
+          <tr><td><strong>B · Own image index</strong></td><td>Embeddings + OCR against a nightly-built index. Best accuracy, months of work, image-hosting risk.</td><td><span class="tag out">v2</span></td></tr>
+        </tbody>
+      </table></div>
+      <h3>Stack</h3>
+      <p>React Native + Expo development builds in TypeScript: UI, TCGdex client, <code>expo-sqlite</code> and the recognition rules are shared. Camera runs through <code>react-native-vision-camera</code> frame processors, with OCR and on-device model runtimes as native Expo Modules in Kotlin and Swift. Camera frames stay on the native side.</p>
+    </section>
+
+    <section id="recognition">
+      <h2>Recognition</h2>
+<pre>App (Expo dev build)
+  CardRecognizer  → candidates with confidence
+    OcrRecognizer         ML Kit / Apple Vision, free, first pass
+    ApiRecognizer         → proxy → CardSight / Ximilar
+    OnDeviceVlmRecognizer experimental, behind a setting
+  CatalogRepository → TCGdex (it + en) in expo-sqlite
+  DexRepository     → my cards, scan history
+
+Proxy (Spring Boot)
+  POST /activate   invite code → revocable device token
+  POST /recognize  vendor call → VendorMapper → TCGdex IDs</pre>
+      <ol>
+        <li>OCR reads <code>SETCODE LANG NNN/TTT</code>. If exactly one TCGdex card matches, the API is skipped.</li>
+        <li>Otherwise the API is called. The top candidate is accepted when its confidence is at least 0.90, it leads the next by 0.15 or more, and it maps to a TCGdex card. Otherwise 2-5 candidates are shown.</li>
+        <li>Language: printed code, then vendor detection, then the user's pick. Variant prefill: vendor finish, else normal, holo, reverse. 1st Edition is never prefilled.</li>
+      </ol>
+      <h3>Expected results for the on-device model</h3>
+      <p>An estimate, to be measured. Better than plain OCR on glare, Japanese and odd layouts. Worse than the rented API on exact printing, vintage and reverse holo. Several seconds per card, high-end phones only. It never auto-accepts without TCGdex confirming.</p>
+      <h3>Free during development</h3>
+      <ul>
+        <li>CardSight free tier, listed at 750 calls a month. Not verified: check at signup.</li>
+        <li>Recorded responses for UI work and tests. Proxy on the laptop during development.</li>
+        <li>Tester limits: 30 scans per device per day and 700 a month overall. Over a limit, the app falls back to OCR and manual search.</li>
+      </ul>
+    </section>
+
+    <section id="data">
+      <h2>Data model</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Table</th><th>Holds</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td><code>CatalogSet</code>, <code>CatalogCard</code></td><td>TCGdex sets and cards, keyed by id and language</td><td>About 6 MB of summaries prefetched; details fetched on open</td></tr>
+          <tr><td><code>OwnedCopy</code></td><td>Your dex</td><td>Identity is card + language + variant + condition. A match asks once, then adds to quantity</td></tr>
+          <tr><td><code>ScanEvent</code></td><td>Every scan, with its photo</td><td>Unadded identified scans expire after 30 days. Unidentified ones are kept</td></tr>
+        </tbody>
+      </table></div>
+      <p>A card counts as owned in any language or variant. The completion ring is owned ÷ total cards in the set, for example "41 / 258".</p>
+    </section>
+
+    <section id="screens">
+      <h2>Screens</h2>
+      <p class="muted">These follow the dark <a href="https://claude.ai/artifact/F7g1HHaLBic2mvENmoVq2Y">Raccolta canvas</a>.</p>
+      <div class="screens">
+        <div class="screen"><span class="n">1</span><b>Espansioni</b><span>Series chips and set grid with completion rings.</span></div>
+        <div class="screen"><span class="n">2</span><b>Pagina espansione</b><span>All / Owned / Missing filter, search. Missing cards dimmed.</span></div>
+        <div class="screen"><span class="n">3</span><b>Scan + risultato</b><span>Language and variant pickers, then "add + scan next".</span></div>
+        <div class="screen"><span class="n">4</span><b>Pagina carta</b><span>Artist, set, rarity, your copies, one price line.</span></div>
+        <div class="screen"><span class="n">5</span><b>Collezione</b><span>My cards, plus Cronologia with "add" on past scans.</span></div>
+      </div>
+      <p class="muted">Cut from v1: purchase price, P/L, price charts.</p>
+    </section>
+
+    <section id="success">
+      <h2>Success criteria</h2>
+      <ul>
+        <li><strong>Accuracy:</strong> 90% of scans land on the exact printing with at most one correction tap, on 50 real cards (20+ Italian). Accepting a prefill or tapping Add doesn't count.</li>
+        <li><strong>Speed:</strong> median scan to in-dex at most 5 seconds.</li>
+        <li><strong>Behavior:</strong> at least 2 collectors catalogue 100+ cards and open the app in 3 separate weeks, unprompted.</li>
+      </ul>
+    </section>
+
+    <section id="distribution">
+      <h2>Distribution</h2>
+      <ul>
+        <li>Signed AAB on the Google Play internal testing track, shared by opt-in link. One-time US$25 Play Console fee.</li>
+        <li>Fallback: a universal APK, sideloaded. EAS Build makes both on tag.</li>
+        <li>iOS later from the same code, with an Apple Developer account (US$99 a year).</li>
+        <li>No public listing until card-image rights and naming are cleared. Unofficial disclaimer, no "Pokémon" in the name.</li>
+      </ul>
+    </section>
+
+    <section id="open">
+      <h2>Open questions</h2>
+      <ol>
+        <li>How do the contacts catalogue their collection today?</li>
+        <li>CardSight's real accuracy on Italian and vintage cards, and its actual free tier.</li>
+        <li>How close an on-device model gets: a bake-off of API, OCR and on-device model on the same 20 cards.</li>
+        <li>Collectors or trade? The original brief named professionals. This design tests collectors.</li>
+        <li>Can a public build show TCGdex reference images? Needs an IP check.</li>
+        <li>Does anyone need a language-correct price?</li>
+      </ol>
+    </section>
+
+    <section id="assignment">
+      <h2>Assignment and kill line</h2>
+      <div class="callout key deadline">
+        <div class="date">SAT<br>6 DEC</div>
+        <div>
+          <p><strong>Watch one collector catalogue 20 of their own cards</strong> the way they do it today: 10 Italian, at least 1 vintage and 2 reverse holos. Time it and note every step.</p>
+          <p style="margin:0">Then run photos of the same 20 cards through the CardSight free tier and count exact set + number + language matches. Those two numbers decide whether the rented-API plan holds.</p>
+        </div>
+      </div>
+      <div class="callout deadline">
+        <div class="date">31 JAN<br>2027</div>
+        <p style="margin:0">If fewer than 2 collectors have catalogued 100+ cards and opened the app in 3 separate weeks, stop adding features and go back to the contacts.</p>
+      </div>
+    </section>
+
+    <section id="review">
+      <h2>Review notes</h2>
+      <p class="muted">An independent reviewer ran 3 rounds: 15 blocking issues fixed and confirmed, quality score 8/10. These minor points remain for the engineering review.</p>
+      <details>
+        <summary>15 minor findings</summary>
+        <ul>
+          <li>The image-hash cache only saves calls on retries, not on new photos of the same card.</li>
+          <li>No date yet for the first tester build. Roughly 10 Jan 2027 is needed to meet the kill line.</li>
+          <li>Testers aren't yet told photos go to a recognition vendor. Proxy should store hashes, not images.</li>
+          <li>AWS free-tier terms for a new account are unverified.</li>
+          <li>Average-price numbers on the card page, and a total-value line on Collezione, are undecided. Default: out.</li>
+          <li>The "27 English-only sets" figure is approximate.</li>
+          <li>The auto-accept rule doesn't cover a single candidate or an unmapped runner-up.</li>
+          <li>No rule yet for matching a copy with no condition set.</li>
+          <li>Switching between the Play build and the sideloaded APK needs a reinstall, which wipes local data.</li>
+          <li>No rule for replaying offline scans against the daily limit.</li>
+          <li>The first catalogue sync takes about 415 per-set calls. First-launch state before sync completes is undefined.</li>
+          <li>No recovery path for a lost invite code, and no attempt limit on activation.</li>
+        </ul>
+      </details>
+    </section>
+
+    <p class="foot">Unofficial project, not affiliated with The Pokémon Company, Nintendo, Creatures or GAME FREAK. Prices come from TCGdex's Cardmarket data.</p>
+  </main>
+</div>
