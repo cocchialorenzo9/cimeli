@@ -7,4 +7,5 @@ export const en = {
     retry: 'Try again',
   },
   sets: { enOnly: 'EN only', allSeries: 'All', empty: 'No sets in this language yet.' },
+  setPage: { all: 'All', owned: 'Owned', missing: 'Missing', search: 'Search name or number', empty: 'No cards match.' },
 };

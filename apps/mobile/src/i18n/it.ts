@@ -9,4 +9,5 @@ export const it: typeof en = {
     retry: 'Riprova',
   },
   sets: { enOnly: 'Solo EN', allSeries: 'Tutte', empty: 'Ancora nessuna espansione in questa lingua.' },
+  setPage: { all: 'Tutte', owned: 'Possedute', missing: 'Mancanti', search: 'Cerca nome o numero', empty: 'Nessuna carta corrisponde.' },
 };
