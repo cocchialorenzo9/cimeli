@@ -23,4 +23,5 @@ export const en = {
     alreadyHave: 'You already have this card ({{quantity}}).', addAnother: 'Add another', cancel: 'Cancel', variant: 'Variant',
     enOnly: 'EN only', error: "Couldn't save the card. Try again.",
   },
+  collection: { cards: 'My cards', history: 'History', emptyCards: 'No cards yet. Scan one to start your collection.', emptyHistory: 'Nothing scanned yet.' },
 };

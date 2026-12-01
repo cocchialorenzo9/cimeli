@@ -25,4 +25,5 @@ export const it: typeof en = {
     alreadyHave: 'Hai già questa carta ({{quantity}}).', addAnother: 'Aggiungine un\'altra', cancel: 'Annulla', variant: 'Variante',
     enOnly: 'Solo EN', error: 'Impossibile salvare la carta. Riprova.',
   },
+  collection: { cards: 'Le mie carte', history: 'Cronologia', emptyCards: 'Ancora nessuna carta. Scansionane una per iniziare la collezione.', emptyHistory: 'Ancora nessuna scansione.' },
 };
