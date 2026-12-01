@@ -1,7 +1,7 @@
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
 import type { Db } from '../db/types';
-import { favKey, getCardLangs, getFavSets, setCardLangs, toggleFavSet } from './prefs';
+import { favKey, getCardLangs, getFavSets, getLangOrder, setCardLangs, setLangOrder, toggleFavSet } from './prefs';
 
 let db: Db;
 beforeEach(async () => {
@@ -23,6 +23,25 @@ describe('card languages', () => {
     await setCardLangs(db, ['it']);
     expect(await setCardLangs(db, [])).toEqual(['it']);
     expect(await getCardLangs(db)).toEqual(['it']);
+  });
+});
+
+describe('language order', () => {
+  it('defaults to catalogue order', async () => {
+    expect(await getLangOrder(db)).toEqual(['ja', 'it', 'en']);
+  });
+
+  it('card languages follow the saved order', async () => {
+    await setLangOrder(db, ['en', 'ja', 'it']);
+    expect(await getCardLangs(db)).toEqual(['en', 'ja', 'it']);
+    await setCardLangs(db, ['ja', 'en']);
+    expect(await getCardLangs(db)).toEqual(['en', 'ja']);
+  });
+
+  it('fills in languages missing from a saved order and drops duplicates', async () => {
+    expect(await setLangOrder(db, ['it', 'it'])).toEqual(['it', 'ja', 'en']);
+    await db.run("UPDATE Meta SET value = 'xx,en' WHERE key = 'cardLangOrder'");
+    expect(await getLangOrder(db)).toEqual(['en', 'ja', 'it']);
   });
 });
 

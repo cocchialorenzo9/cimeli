@@ -1,8 +1,8 @@
-import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import i18next from 'i18next';
 import '../i18n';
 import { getLanguagePreference } from '../i18n';
-import { getCardLangs } from '../dex/prefs';
+import { getCardLangs, getLangOrder } from '../dex/prefs';
 import { getMeta, setMeta } from '../db/meta';
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
@@ -78,4 +78,12 @@ it('chooses card languages and keeps at least one', async () => {
   await user.press(screen.getByRole('checkbox', { name: 'Japanese' }));
   expect(await screen.findByText('Keep at least one language.')).toBeTruthy();
   expect(await getCardLangs(db)).toEqual(['ja']);
+});
+
+it('reorders card languages and saves the order', async () => {
+  await show();
+  await screen.findByRole('checkbox', { name: 'English' });
+  fireEvent(screen.getByTestId('reorder-en'), 'accessibilityAction', { nativeEvent: { actionName: 'moveUp' } });
+  await waitFor(async () => expect(await getLangOrder(db)).toEqual(['ja', 'en', 'it']));
+  expect(await getCardLangs(db)).toEqual(['ja', 'en', 'it']);
 });

@@ -5,11 +5,13 @@ import { enrichSets, syncCatalog } from '../catalog/sync';
 import { tcgdexFetch, type FetchJson } from '../catalog/tcgdex';
 import { getMeta } from '../db/meta';
 import { LANGS, type Lang } from '../db/schema';
-import { getCardLangs, setCardLangs } from '../dex/prefs';
+import { getCardLangs, getLangOrder, setCardLangs, setLangOrder } from '../dex/prefs';
+import { ReorderList } from '../ui/ReorderList';
 import type { Db } from '../db/types';
 import { getLanguagePreference, setLanguagePreference, type LanguagePreference } from '../i18n';
 import { Segmented } from '../ui/Segmented';
 import { colors } from '../ui/theme';
+import { font } from '../ui/typography';
 
 type Sync = 'idle' | 'syncing' | 'ok' | 'failed';
 
@@ -19,11 +21,14 @@ export function SettingsScreen({ db, deviceLanguage, version, fetchJson = tcgdex
   const [syncedAt, setSyncedAt] = useState<number | null>(null);
   const [sync, setSync] = useState<Sync>('idle');
   const [cardLangs, setCardLangsState] = useState<Lang[]>([...LANGS]);
+  const [langOrder, setLangOrderState] = useState<Lang[]>([...LANGS]);
+  const [dragging, setDragging] = useState(false);
   const [lastLangNote, setLastLangNote] = useState(false);
 
   useEffect(() => {
     getLanguagePreference(db).then(setPref);
     getCardLangs(db).then(setCardLangsState);
+    getLangOrder(db).then(setLangOrderState);
     getMeta(db, 'catalogSyncedAt').then((v) => setSyncedAt(v ? Number(v) : null));
   }, [db]);
 
@@ -36,8 +41,14 @@ export function SettingsScreen({ db, deviceLanguage, version, fetchJson = tcgdex
     const next = cardLangs.includes(l) ? cardLangs.filter((x) => x !== l) : [...cardLangs, l];
     if (next.length === 0) { setLastLangNote(true); return; }
     setLastLangNote(false);
-    setCardLangsState(LANGS.filter((x) => next.includes(x)));
+    setCardLangsState(langOrder.filter((x) => next.includes(x)));
     setCardLangsState(await setCardLangs(db, next));
+  };
+
+  const reorder = async (next: Lang[]) => {
+    setLangOrderState(next);
+    setCardLangsState((on) => next.filter((l) => on.includes(l)));
+    setLangOrderState(await setLangOrder(db, next));
   };
 
   const resync = async () => {
@@ -54,7 +65,7 @@ export function SettingsScreen({ db, deviceLanguage, version, fetchJson = tcgdex
   };
 
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.root} contentContainerStyle={styles.content} scrollEnabled={!dragging}>
       <Text style={styles.section}>{t('settings.language')}</Text>
       <Segmented
         options={[{ value: 'system', label: t('settings.system') }, { value: 'en', label: 'English' }, { value: 'it', label: 'Italiano' }]}
@@ -64,15 +75,21 @@ export function SettingsScreen({ db, deviceLanguage, version, fetchJson = tcgdex
       <Text style={styles.section}>{t('settings.cardLangs')}</Text>
       <Text style={styles.muted}>{t('settings.cardLangsHint')}</Text>
       <View style={styles.group}>
-        {LANGS.map((l, i) => {
-          const on = cardLangs.includes(l);
-          return (
-            <Pressable key={l} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={t(`settings.langName.${l}`)} onPress={() => toggleCardLang(l)} style={[styles.langRow, i > 0 && styles.langRowLine]}>
-              <Text style={styles.langName}>{t(`settings.langName.${l}`)}</Text>
-              <View style={[styles.check, on && styles.checkOn]}>{on && <Text style={styles.checkMark}>✓</Text>}</View>
-            </Pressable>
-          );
-        })}
+        <ReorderList
+          items={langOrder}
+          onReorder={reorder}
+          onDragging={setDragging}
+          labels={{ grip: (l) => t('settings.dragLang', { name: t(`settings.langName.${l}`) }), moveUp: t('settings.moveUp'), moveDown: t('settings.moveDown') }}
+          renderRow={(l) => {
+            const on = cardLangs.includes(l);
+            return (
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={t(`settings.langName.${l}`)} onPress={() => toggleCardLang(l)} style={styles.langRow}>
+                <Text style={[styles.langName, !on && styles.langOff]}>{t(`settings.langName.${l}`)}</Text>
+                <View style={[styles.check, on && styles.checkOn]}>{on && <Text style={styles.checkMark}>✓</Text>}</View>
+              </Pressable>
+            );
+          }}
+        />
       </View>
       {lastLangNote && <Text style={styles.muted}>{t('settings.lastLang')}</Text>}
       <Text style={styles.section}>{t('settings.catalogue')}</Text>
@@ -91,18 +108,18 @@ export function SettingsScreen({ db, deviceLanguage, version, fetchJson = tcgdex
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 16, gap: 10 },
-  section: { color: colors.text, fontSize: 18, fontWeight: '700', marginTop: 16 },
-  muted: { color: colors.muted, fontSize: 14 },
+  section: { color: colors.text, fontSize: 19, fontFamily: font.display, marginTop: 16 },
+  muted: { color: colors.muted, fontFamily: font.regular, fontSize: 14 },
   btn: { backgroundColor: colors.panel, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-  btnText: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  btnText: { color: colors.text, fontSize: 16, fontFamily: font.semibold },
   group: { backgroundColor: colors.panel, borderRadius: 12, overflow: 'hidden' },
-  langRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, minHeight: 50 },
-  langRowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.track },
-  langName: { color: colors.text, fontSize: 16 },
+  langRow: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingRight: 14 },
+  langOff: { color: colors.muted },
+  langName: { color: colors.text, fontFamily: font.regular, fontSize: 16 },
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: colors.muted, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.gold, borderColor: colors.gold },
-  checkMark: { color: colors.bg, fontSize: 14, fontWeight: '800' },
-  ok: { color: colors.good, fontSize: 14 },
-  error: { color: '#F87171', fontSize: 14 },
+  checkMark: { color: colors.bg, fontSize: 14, fontFamily: font.bold },
+  ok: { color: colors.good, fontFamily: font.regular, fontSize: 14 },
+  error: { color: '#F87171', fontFamily: font.regular, fontSize: 14 },
   spacer: { height: 24 },
 });

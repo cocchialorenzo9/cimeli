@@ -30,7 +30,8 @@ export const en = {
   },
   collection: { cards: 'My cards', history: 'History', emptyCards: 'No cards yet. Scan one to start your collection.', emptyHistory: 'Nothing scanned yet.' },
   settings: {
-    language: 'App language', system: 'System', cardLangs: 'Card languages', cardLangsHint: 'Sets and search show only these.', lastLang: 'Keep at least one language.',
+    dragLang: 'Reorder {{name}}', moveUp: 'Move up', moveDown: 'Move down',
+    language: 'App language', system: 'System', cardLangs: 'Card languages', cardLangsHint: 'Sets and search show only these. Drag ≡ to change their order.', lastLang: 'Keep at least one language.',
     langName: { ja: 'Japanese', it: 'Italian', en: 'English' }, catalogue: 'Card catalogue', lastSynced: 'Last updated {{date}}', neverSynced: 'Not downloaded yet',
     resync: 'Update catalogue', syncing: 'Updating…', synced: 'Catalogue updated.', syncFailed: "Couldn't update. Your current catalogue is unchanged.", version: 'Version {{version}}',
   },

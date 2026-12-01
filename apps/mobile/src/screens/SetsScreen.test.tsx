@@ -3,7 +3,7 @@ import '../i18n';
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
 import { getMeta } from '../db/meta';
-import { getFavSets, setCardLangs } from '../dex/prefs';
+import { getFavSets, setCardLangs, setLangOrder } from '../dex/prefs';
 import type { Db } from '../db/types';
 import { SetsScreen, shortSerieName } from './SetsScreen';
 
@@ -114,4 +114,12 @@ it('series chips drop the words every Japanese series shares', () => {
   expect(shortSerieName('ポケモンカードゲーム スカーレット&バイオレット')).toBe('スカーレット&バイオレット');
   expect(shortSerieName('剣と盾')).toBe('剣と盾');
   expect(shortSerieName('ポケモンカードゲーム')).toBe('ポケモンカードゲーム');
+});
+
+it('the language switch follows the order set in Settings', async () => {
+  await setLangOrder(db, ['en', 'it', 'ja']);
+  await render(<SetsScreen db={db} onOpenSet={() => {}} />);
+  await screen.findByText('Champions Path'); // nothing remembered: opens on the first language
+  expect(screen.getAllByRole('tab')).toHaveLength(3);
+  expect(screen.getAllByText(/^(JA|IT|EN)$/).map((x) => x.props.children)).toEqual(['EN', 'IT', 'JA']);
 });

@@ -32,7 +32,8 @@ export const it: typeof en = {
   },
   collection: { cards: 'Le mie carte', history: 'Cronologia', emptyCards: 'Ancora nessuna carta. Scansionane una per iniziare la collezione.', emptyHistory: 'Ancora nessuna scansione.' },
   settings: {
-    language: "Lingua dell'app", system: 'Sistema', cardLangs: 'Lingue delle carte', cardLangsHint: 'Espansioni e ricerca mostrano solo queste.', lastLang: 'Tieni almeno una lingua.',
+    dragLang: 'Riordina {{name}}', moveUp: 'Sposta su', moveDown: 'Sposta giù',
+    language: "Lingua dell'app", system: 'Sistema', cardLangs: 'Lingue delle carte', cardLangsHint: 'Espansioni e ricerca mostrano solo queste. Trascina ≡ per cambiarne l’ordine.', lastLang: 'Tieni almeno una lingua.',
     langName: { ja: 'Giapponese', it: 'Italiano', en: 'Inglese' }, catalogue: 'Catalogo carte', lastSynced: 'Ultimo aggiornamento {{date}}', neverSynced: 'Non ancora scaricato',
     resync: 'Aggiorna il catalogo', syncing: 'Aggiornamento…', synced: 'Catalogo aggiornato.', syncFailed: 'Impossibile aggiornare. Il catalogo attuale è invariato.', version: 'Versione {{version}}',
   },

@@ -7,19 +7,34 @@ const FAV_SETS_KEY = 'favSets';
 
 const isLang = (v: string): v is Lang => (LANGS as readonly string[]).includes(v);
 
-/** Card languages the user collects, in catalogue order. Default: all of them; never empty. */
+const LANG_ORDER_KEY = 'cardLangOrder';
+
+/** Every language, in the user's order (Settings, drag to reorder). Unknown or missing ones fall back to catalogue order. */
+export async function getLangOrder(db: Db): Promise<Lang[]> {
+  const saved = ((await getMeta(db, LANG_ORDER_KEY)) ?? '').split(',').filter(isLang);
+  const uniq = saved.filter((l, i) => saved.indexOf(l) === i);
+  return [...uniq, ...LANGS.filter((l) => !uniq.includes(l))];
+}
+
+export async function setLangOrder(db: Db, order: Lang[]): Promise<Lang[]> {
+  const uniq = order.filter((l, i) => isLang(l) && order.indexOf(l) === i);
+  const full = [...uniq, ...LANGS.filter((l) => !uniq.includes(l))];
+  await setMeta(db, LANG_ORDER_KEY, full.join(','));
+  return full;
+}
+
+/** Card languages the user collects, in the user's order (the first one opens on Sets). Default: all; never empty. */
 export async function getCardLangs(db: Db): Promise<Lang[]> {
-  const raw = await getMeta(db, CARD_LANGS_KEY);
+  const [raw, order] = await Promise.all([getMeta(db, CARD_LANGS_KEY), getLangOrder(db)]);
   const picked = (raw ?? '').split(',').filter(isLang);
-  return picked.length > 0 ? LANGS.filter((l) => picked.includes(l)) : [...LANGS];
+  return picked.length > 0 ? order.filter((l) => picked.includes(l)) : order;
 }
 
 /** Saves the card languages; an empty choice is refused (the last language cannot be turned off). */
 export async function setCardLangs(db: Db, langs: Lang[]): Promise<Lang[]> {
-  const clean = LANGS.filter((l) => langs.includes(l));
-  if (clean.length === 0) return getCardLangs(db);
-  await setMeta(db, CARD_LANGS_KEY, clean.join(','));
-  return clean;
+  if (!langs.some(isLang)) return getCardLangs(db);
+  await setMeta(db, CARD_LANGS_KEY, LANGS.filter((l) => langs.includes(l)).join(','));
+  return getCardLangs(db);
 }
 
 /** A set is the same printing only within a language (151 is SV2a in ja, sv03.5 in en), so favourites key on both. */
