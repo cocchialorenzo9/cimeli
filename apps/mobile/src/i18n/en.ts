@@ -24,4 +24,8 @@ export const en = {
     enOnly: 'EN only', error: "Couldn't save the card. Try again.",
   },
   collection: { cards: 'My cards', history: 'History', emptyCards: 'No cards yet. Scan one to start your collection.', emptyHistory: 'Nothing scanned yet.' },
+  settings: {
+    language: 'Language', system: 'System', catalogue: 'Card catalogue', lastSynced: 'Last updated {{date}}', neverSynced: 'Not downloaded yet',
+    resync: 'Update catalogue', syncing: 'Updating…', synced: 'Catalogue updated.', syncFailed: "Couldn't update. Your current catalogue is unchanged.", version: 'Version {{version}}',
+  },
 };

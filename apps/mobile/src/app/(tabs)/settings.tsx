@@ -1,7 +1,8 @@
-import { useTranslation } from 'react-i18next';
-import { Placeholder } from '../../ui/Placeholder';
+import Constants from 'expo-constants';
+import { useDb } from '../../db/DbContext';
+import { deviceLanguageCode } from '../../i18n/device';
+import { SettingsScreen } from '../../screens/SettingsScreen';
 
-export default function Screen() {
-  const { t } = useTranslation();
-  return <Placeholder title={t('tabs.settings')} />;
+export default function SettingsTab() {
+  return <SettingsScreen db={useDb()} deviceLanguage={deviceLanguageCode()} version={Constants.expoConfig?.version ?? '–'} />;
 }
