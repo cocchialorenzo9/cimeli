@@ -1,7 +1,7 @@
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
 import type { Db } from '../db/types';
-import { getSetName, listSeriesChips, listSets, searchCards } from './sets';
+import { getSetName, listSeriesChips, listSets, searchCards, sectionSets, type SetListItem } from './sets';
 
 let db: Db;
 const addSet = (id: string, lang: string, name: string, serie: string | null, total = 10) =>
@@ -88,5 +88,39 @@ describe('getSetName / searchCards', () => {
     expect(await searchCards(db, 'pika_hu')).toEqual([]); // not a wildcard
     expect(await searchCards(db, 'p')).toEqual([]);
     expect(await searchCards(db, 'pikachu', 1)).toHaveLength(1);
+  });
+
+  it('keeps to the languages the user collects', async () => {
+    expect((await searchCards(db, '31', 30, ['ja'])).map((c) => c.id)).toEqual(['SV8-031']);
+    expect((await searchCards(db, '31', 30, ['it', 'en'])).map((c) => c.id)).toEqual(['sv01-031']);
+  });
+});
+
+
+describe('sectionSets', () => {
+  const set = (id: string, owned: number, serie = 'SV', name = id): SetListItem => ({ id, lang: 'ja', name, logoUrl: null, serie, owned, total: 100, enOnly: false });
+  const sets = [set('SV8', 3), set('SV7', 0), set('SV2a', 1, 'SV', 'Pokemon Card 151'), set('PMCG1', 0, 'PMCG')];
+
+  it('puts starred sets first, then started ones, then the rest; each set once', () => {
+    const r = sectionSets(sets, new Set(['ja:SV7', 'ja:SV8']));
+    expect(r.map((x) => [x.kind, x.sets.map((s) => s.id)])).toEqual([
+      ['favourites', ['SV8', 'SV7']],
+      ['started', ['SV2a']],
+      ['all', ['PMCG1']],
+    ]);
+  });
+
+  it('leaves out empty sections', () => {
+    expect(sectionSets([set('SV7', 0)], new Set()).map((x) => x.kind)).toEqual(['all']);
+  });
+
+  it('a favourite in another language does not count', () => {
+    expect(sectionSets([set('SV7', 0)], new Set(['en:SV7']))[0].kind).toBe('all');
+  });
+
+  it('filters by series and by name or code, ignoring case', () => {
+    expect(sectionSets(sets, new Set(), { serie: 'PMCG' }).flatMap((x) => x.sets.map((s) => s.id))).toEqual(['PMCG1']);
+    expect(sectionSets(sets, new Set(), { query: '151' }).flatMap((x) => x.sets.map((s) => s.id))).toEqual(['SV2a']);
+    expect(sectionSets(sets, new Set(), { query: 'sv8' }).flatMap((x) => x.sets.map((s) => s.id))).toEqual(['SV8']);
   });
 });

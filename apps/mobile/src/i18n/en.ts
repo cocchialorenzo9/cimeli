@@ -6,7 +6,10 @@ export const en = {
     error: "Couldn't download the catalogue. Connect to the internet and try again.",
     retry: 'Try again',
   },
-  sets: { enOnly: 'EN only', allSeries: 'All', empty: 'No sets in this language yet.' },
+  sets: {
+    enOnly: 'EN only', allSeries: 'All', empty: 'No sets in this language yet.', search: 'Search sets', noMatch: 'No sets match.',
+    favourites: 'Favourites', started: 'Started', all: 'All sets', star: 'Add {{name}} to favourites', unstar: 'Remove {{name}} from favourites', cards: '{{count}} cards',
+  },
   setPage: { all: 'All', owned: 'Owned', missing: 'Missing', search: 'Search name or number', empty: 'No cards match.' },
   variant: { normal: 'Normal', holo: 'Holo', reverse: 'Reverse holo', firstEdition: '1st Edition' },
   card: {
@@ -27,7 +30,8 @@ export const en = {
   },
   collection: { cards: 'My cards', history: 'History', emptyCards: 'No cards yet. Scan one to start your collection.', emptyHistory: 'Nothing scanned yet.' },
   settings: {
-    language: 'Language', system: 'System', catalogue: 'Card catalogue', lastSynced: 'Last updated {{date}}', neverSynced: 'Not downloaded yet',
+    language: 'App language', system: 'System', cardLangs: 'Card languages', cardLangsHint: 'Sets and search show only these.', lastLang: 'Keep at least one language.',
+    langName: { ja: 'Japanese', it: 'Italian', en: 'English' }, catalogue: 'Card catalogue', lastSynced: 'Last updated {{date}}', neverSynced: 'Not downloaded yet',
     resync: 'Update catalogue', syncing: 'Updating…', synced: 'Catalogue updated.', syncFailed: "Couldn't update. Your current catalogue is unchanged.", version: 'Version {{version}}',
   },
 };

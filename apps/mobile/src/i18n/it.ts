@@ -8,7 +8,10 @@ export const it: typeof en = {
     error: 'Impossibile scaricare il catalogo. Collegati a internet e riprova.',
     retry: 'Riprova',
   },
-  sets: { enOnly: 'Solo EN', allSeries: 'Tutte', empty: 'Ancora nessuna espansione in questa lingua.' },
+  sets: {
+    enOnly: 'Solo EN', allSeries: 'Tutte', empty: 'Ancora nessuna espansione in questa lingua.', search: 'Cerca espansioni', noMatch: 'Nessuna espansione corrisponde.',
+    favourites: 'Preferite', started: 'Iniziate', all: 'Tutte le espansioni', star: 'Aggiungi {{name}} alle preferite', unstar: 'Togli {{name}} dalle preferite', cards: '{{count}} carte',
+  },
   setPage: { all: 'Tutte', owned: 'Possedute', missing: 'Mancanti', search: 'Cerca nome o numero', empty: 'Nessuna carta corrisponde.' },
   variant: { normal: 'Normale', holo: 'Holo', reverse: 'Reverse holo', firstEdition: '1ª Edizione' },
   card: {
@@ -29,7 +32,8 @@ export const it: typeof en = {
   },
   collection: { cards: 'Le mie carte', history: 'Cronologia', emptyCards: 'Ancora nessuna carta. Scansionane una per iniziare la collezione.', emptyHistory: 'Ancora nessuna scansione.' },
   settings: {
-    language: 'Lingua', system: 'Sistema', catalogue: 'Catalogo carte', lastSynced: 'Ultimo aggiornamento {{date}}', neverSynced: 'Non ancora scaricato',
+    language: "Lingua dell'app", system: 'Sistema', cardLangs: 'Lingue delle carte', cardLangsHint: 'Espansioni e ricerca mostrano solo queste.', lastLang: 'Tieni almeno una lingua.',
+    langName: { ja: 'Giapponese', it: 'Italiano', en: 'Inglese' }, catalogue: 'Catalogo carte', lastSynced: 'Ultimo aggiornamento {{date}}', neverSynced: 'Non ancora scaricato',
     resync: 'Aggiorna il catalogo', syncing: 'Aggiornamento…', synced: 'Catalogo aggiornato.', syncFailed: 'Impossibile aggiornare. Il catalogo attuale è invariato.', version: 'Versione {{version}}',
   },
 };

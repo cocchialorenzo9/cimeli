@@ -3,8 +3,9 @@ import '../i18n';
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
 import { getMeta } from '../db/meta';
+import { getFavSets, setCardLangs } from '../dex/prefs';
 import type { Db } from '../db/types';
-import { SetsScreen } from './SetsScreen';
+import { SetsScreen, shortSerieName } from './SetsScreen';
 
 let db: Db;
 const run = (sql: string, p: (string | number | null)[] = []) => db.run(sql, p);
@@ -29,7 +30,7 @@ it('opens on Japanese, shows each set with its owned count, and opens a set on t
   await render(<SetsScreen db={db} onOpenSet={onOpenSet} />);
   expect(await screen.findByText('Super Electric Breaker')).toBeTruthy();
   expect(screen.getByText('1 / 106')).toBeTruthy();
-  expect(screen.getByText('0 / 102')).toBeTruthy();
+  expect(screen.getByText('102 cards')).toBeTruthy(); // nothing owned yet: the size, not 0 / 102
   expect(screen.queryByText('Scarlatto e Violetto')).toBeNull();
   await user.press(screen.getByTestId('set-SV8'));
   expect(onOpenSet).toHaveBeenCalledWith(expect.objectContaining({ id: 'SV8', lang: 'ja' }));
@@ -74,4 +75,43 @@ it('says so when a language has no sets', async () => {
   await user.press(screen.getByRole('tab', { name: 'JA' }));
   await user.press(screen.getByRole('tab', { name: 'IT' }));
   expect(await screen.findByText('No sets in this language yet.')).toBeTruthy();
+});
+
+it('groups starred sets first, then sets I have started', async () => {
+  const user = userEvent.setup();
+  await addSet('SV7', 'ja', 'Stellar Miracle', 'SV', 102);
+  await render(<SetsScreen db={db} onOpenSet={() => {}} />);
+  expect(await screen.findByText(/^Started/)).toBeTruthy(); // SV8: I own a card
+  await user.press(screen.getByRole('button', { name: 'Add Stellar Miracle to favourites' }));
+  expect(await screen.findByText(/^Favourites/)).toBeTruthy();
+  expect(await getFavSets(db)).toEqual(new Set(['ja:SV7']));
+  await user.press(screen.getByRole('button', { name: 'Remove Stellar Miracle from favourites' }));
+  await waitFor(() => expect(screen.queryByText(/^Favourites/)).toBeNull());
+});
+
+it('searches sets by name or code', async () => {
+  const user = userEvent.setup();
+  await render(<SetsScreen db={db} onOpenSet={() => {}} />);
+  await screen.findByText('Super Electric Breaker');
+  await user.type(screen.getByPlaceholderText('Search sets'), 'pmcg');
+  expect(await screen.findByText('Expansion Pack')).toBeTruthy();
+  expect(screen.queryByText('Super Electric Breaker')).toBeNull();
+  await user.clear(screen.getByPlaceholderText('Search sets'));
+  await user.type(screen.getByPlaceholderText('Search sets'), 'zzz');
+  expect(await screen.findByText('No sets match.')).toBeTruthy();
+});
+
+it('shows only the card languages chosen in Settings, and no switch for just one', async () => {
+  await setCardLangs(db, ['it']);
+  await run("INSERT INTO Meta VALUES ('setsLang','ja')");
+  await render(<SetsScreen db={db} onOpenSet={() => {}} />);
+  expect(await screen.findByText('Scarlatto e Violetto')).toBeTruthy();
+  expect(screen.queryByRole('tab', { name: 'JA' })).toBeNull();
+  expect(screen.queryByRole('tab', { name: 'IT' })).toBeNull();
+});
+
+it('series chips drop the words every Japanese series shares', () => {
+  expect(shortSerieName('ポケモンカードゲーム スカーレット&バイオレット')).toBe('スカーレット&バイオレット');
+  expect(shortSerieName('剣と盾')).toBe('剣と盾');
+  expect(shortSerieName('ポケモンカードゲーム')).toBe('ポケモンカードゲーム');
 });

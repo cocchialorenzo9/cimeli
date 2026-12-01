@@ -54,15 +54,37 @@ export async function getSetName(db: Db, setId: string, lang: Lang): Promise<str
 export type CardHit = { id: string; lang: Lang; setId: string; localId: string; name: string; imageUrl: string | null };
 
 /** Manual search: card name contains the text, or the local number equals it ("31" finds 031). Max 30 hits, newest sets first. */
-export async function searchCards(db: Db, query: string, limit = 30): Promise<CardHit[]> {
+export async function searchCards(db: Db, query: string, limit = 30, langs?: readonly Lang[]): Promise<CardHit[]> {
   const q = query.trim();
   if (q.length < 2 && !/^\d+$/.test(q)) return [];
+  if (langs && langs.length === 0) return [];
   const like = `%${q.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
   const asNumber = /^\d+$/.test(q) ? String(Number(q)) : null;
+  const inLangs = langs ? `AND lang IN (${langs.map(() => '?').join(',')})` : '';
   return db.all<CardHit>(
     `SELECT id, lang, setId, localId, name, imageUrl FROM CatalogCard
-     WHERE name LIKE ? ESCAPE '\\' OR (? IS NOT NULL AND localId NOT GLOB '*[^0-9]*' AND CAST(localId AS INTEGER) = CAST(? AS INTEGER))
+     WHERE (name LIKE ? ESCAPE '\\' OR (? IS NOT NULL AND localId NOT GLOB '*[^0-9]*' AND CAST(localId AS INTEGER) = CAST(? AS INTEGER))) ${inLangs}
      ORDER BY rowid DESC LIMIT ?`,
-    [like, asNumber, asNumber, limit],
+    [like, asNumber, asNumber, ...(langs ?? []), limit],
   );
+}
+
+export type SetSectionKind = 'favourites' | 'started' | 'all';
+export type SetSection = { kind: SetSectionKind; sets: SetListItem[] };
+
+/**
+ * Splits the Sets tab into Favourites (starred), Started (own at least one card) and All.
+ * A set appears once, in the first section that takes it. Series and text filters apply to every section;
+ * the text matches the set name or code, ignoring case.
+ */
+export function sectionSets(sets: SetListItem[], favs: ReadonlySet<string>, opts: { serie?: string | null; query?: string } = {}): SetSection[] {
+  const q = (opts.query ?? '').trim().toLowerCase();
+  const shown = sets.filter((s) => (!opts.serie || s.serie === opts.serie) && (!q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)));
+  const isFav = (s: SetListItem) => favs.has(`${s.lang}:${s.id}`);
+  const sections: SetSection[] = [
+    { kind: 'favourites', sets: shown.filter(isFav) },
+    { kind: 'started', sets: shown.filter((s) => !isFav(s) && s.owned > 0) },
+    { kind: 'all', sets: shown.filter((s) => !isFav(s) && s.owned === 0) },
+  ];
+  return sections.filter((x) => x.sets.length > 0);
 }

@@ -7,6 +7,8 @@ import { getSetName, searchCards, type CardHit } from '../catalog/sets';
 import { tcgdexFetch, type FetchJson } from '../catalog/tcgdex';
 import type { Db } from '../db/types';
 import { addCopy, type OwnedCopy } from '../dex/dex';
+import { getCardLangs } from '../dex/prefs';
+import type { Lang } from '../db/schema';
 import { recordScan } from '../dex/scans';
 import type { Identification, Match } from '../recognition/resolver';
 import { prefillVariant, type Variant } from '../recognition/variants';
@@ -48,6 +50,8 @@ export function ConfirmSheet({ db, identification, manual = false, scanNext: sho
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<CardHit[] | null>(null);
+  const [langs, setLangs] = useState<Lang[] | null>(null);
+  useEffect(() => { getCardLangs(db).then(setLangs); }, [db]);
 
   useEffect(() => {
     setDupe(null);
@@ -69,9 +73,10 @@ export function ConfirmSheet({ db, identification, manual = false, scanNext: sho
 
   useEffect(() => {
     let live = true;
-    searchCards(db, query).then((h) => live && setHits(query.trim() ? h : null));
+    if (!langs) return;
+    searchCards(db, query, 30, langs).then((h) => live && setHits(query.trim() ? h : null));
     return () => { live = false; };
-  }, [query]);
+  }, [query, langs]);
 
   const add = async (scanNext: boolean, confirmDuplicate = false) => {
     if (!selected || busy) return;
@@ -184,7 +189,7 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '82%', borderTopWidth: 1, borderColor: colors.panel },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, paddingBottom: 4 },
-  title: { color: colors.gold, fontSize: 20, fontWeight: '800' },
+  title: { color: colors.text, fontSize: 20, fontWeight: '800' },
   x: { color: colors.muted, fontSize: 20 },
   body: { padding: 16, gap: 10, paddingBottom: 36 },
   card: { flexDirection: 'row', gap: 14 },
