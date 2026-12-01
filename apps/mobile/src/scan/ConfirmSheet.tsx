@@ -130,8 +130,8 @@ export function ConfirmSheet({ db, identification, fetchJson = tcgdexFetch, onCl
                 </View>
               ) : (
                 <View style={styles.buttons}>
-                  <Button label={t('scan.add')} primary onPress={() => add(false)} disabled={busy} />
-                  <Button label={t('scan.addNext')} onPress={() => add(true)} disabled={busy} />
+                  <Button label={t('scan.addNext')} primary onPress={() => add(true)} disabled={busy} />
+                  <Button label={t('scan.add')} onPress={() => add(false)} disabled={busy} />
                 </View>
               )}
               {failed && <Text style={styles.error}>{t('scan.error')}</Text>}
