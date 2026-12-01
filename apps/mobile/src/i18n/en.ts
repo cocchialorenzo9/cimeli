@@ -6,4 +6,5 @@ export const en = {
     error: "Couldn't download the catalogue. Connect to the internet and try again.",
     retry: 'Try again',
   },
+  sets: { enOnly: 'EN only', allSeries: 'All', empty: 'No sets in this language yet.' },
 };

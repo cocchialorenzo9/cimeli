@@ -1,7 +1,7 @@
 import { LANGS, type Lang } from '../db/schema';
 import type { Db, SqlValue } from '../db/types';
 import { parseCardId } from './cardId';
-import type { CardSummary, FetchJson, SetDetail, SetSummary } from './tcgdex';
+import type { CardSummary, FetchJson, SerieDetail, SerieSummary, SetDetail, SetSummary } from './tcgdex';
 
 export type SyncResult = { sets: number; cards: number; skippedCards: number };
 
@@ -14,6 +14,28 @@ const asArray = <T>(v: unknown, what: string): T[] => {
 async function pocketSetIds(fetchJson: FetchJson): Promise<Set<string>> {
   const serie = (await fetchJson('/en/series/tcgp')) as { sets?: { id: string }[] };
   return new Set(asArray<{ id: string }>(serie?.sets, '/en/series/tcgp').map((s) => s.id));
+}
+
+/**
+ * Series ("SV", "Sword & Shield") and which set belongs to which. Set summaries carry no series, so the
+ * chips on the Sets screen need this. Best effort: any failure just means no series chips for that language.
+ */
+async function fetchSeries(fetchJson: FetchJson, lang: Lang): Promise<{ series: SerieSummary[]; serieOf: Map<string, string> }> {
+  const serieOf = new Map<string, string>();
+  try {
+    const series = asArray<SerieSummary>(await fetchJson(`/${lang}/series`), `/${lang}/series`).filter((s) => s.id !== 'tcgp');
+    await Promise.all(
+      series.map(async (s) => {
+        try {
+          const d = (await fetchJson(`/${lang}/series/${encodeURIComponent(s.id)}`)) as SerieDetail;
+          for (const set of d.sets ?? []) serieOf.set(set.id, s.id);
+        } catch { /* this series gets no chip membership */ }
+      }),
+    );
+    return { series, serieOf };
+  } catch {
+    return { series: [], serieOf };
+  }
 }
 
 /**
@@ -33,20 +55,22 @@ export async function syncCatalog(
     pocketSetIds(fetchJson),
     Promise.all(
       langs.map(async (lang) => {
-        const [sets, cards] = await Promise.all([fetchJson(`/${lang}/sets`), fetchJson(`/${lang}/cards`)]);
-        return { lang, sets: asArray<SetSummary>(sets, `/${lang}/sets`), cards: asArray<CardSummary>(cards, `/${lang}/cards`) };
+        const [sets, cards, serie] = await Promise.all([fetchJson(`/${lang}/sets`), fetchJson(`/${lang}/cards`), fetchSeries(fetchJson, lang)]);
+        return { lang, sets: asArray<SetSummary>(sets, `/${lang}/sets`), cards: asArray<CardSummary>(cards, `/${lang}/cards`), ...serie };
       }),
     ),
   ]);
 
   const setRows: SqlValue[][] = [];
   const cardRows: SqlValue[][] = [];
+  const serieRows: SqlValue[][] = [];
   let skippedCards = 0;
-  for (const { lang, sets, cards } of perLang) {
+  for (const { lang, sets, cards, series, serieOf } of perLang) {
+    series.forEach((s, i) => serieRows.push([s.id, lang, s.name, i]));
     const kept = sets.filter((s) => !pocket.has(s.id) && s.serie?.id !== 'tcgp');
     const ids = new Set(kept.map((s) => s.id));
     for (const s of kept)
-      setRows.push([s.id, lang, s.name, null, s.serie?.id ?? null, null, s.cardCount.official, s.cardCount.total, s.logo ?? null]);
+      setRows.push([s.id, lang, s.name, null, s.serie?.id ?? serieOf.get(s.id) ?? null, null, s.cardCount.official, s.cardCount.total, s.logo ?? null]);
     for (const c of cards) {
       const p = parseCardId(c.id, ids);
       if (!p) { skippedCards++; continue; }
@@ -55,11 +79,12 @@ export async function syncCatalog(
   }
 
   await db.transaction(async (tx) => {
-    await tx.exec('DELETE FROM CatalogCard; DELETE FROM CatalogSet;');
+    await tx.exec('DELETE FROM CatalogCard; DELETE FROM CatalogSet; DELETE FROM CatalogSerie;');
     await tx.runMany(
       'INSERT INTO CatalogSet (id, lang, name, abbreviation, serie, releaseDate, cardCountOfficial, cardCountTotal, logoUrl) VALUES (?,?,?,?,?,?,?,?,?)',
       setRows,
     );
+    await tx.runMany('INSERT INTO CatalogSerie (id, lang, name, position) VALUES (?,?,?,?)', serieRows);
     await tx.runMany('INSERT INTO CatalogCard (id, lang, setId, localId, name, imageUrl) VALUES (?,?,?,?,?,?)', cardRows);
     await tx.run("INSERT OR REPLACE INTO Meta (key, value) VALUES ('catalogSyncedAt', ?)", [String(now())]);
   });

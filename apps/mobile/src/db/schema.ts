@@ -16,6 +16,10 @@ CREATE TABLE IF NOT EXISTS CatalogCard (
   variantsJson TEXT, pricingJson TEXT, detailFetchedAt INTEGER,
   PRIMARY KEY (id, lang)
 );
+CREATE TABLE IF NOT EXISTS CatalogSerie (
+  id TEXT NOT NULL, lang TEXT NOT NULL, name TEXT NOT NULL, position INTEGER NOT NULL,
+  PRIMARY KEY (id, lang)
+);
 CREATE INDEX IF NOT EXISTS CatalogCard_set ON CatalogCard (setId, lang);
 CREATE INDEX IF NOT EXISTS CatalogCard_name ON CatalogCard (name);
 CREATE TABLE IF NOT EXISTS OwnedCopy (

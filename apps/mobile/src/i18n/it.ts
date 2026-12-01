@@ -8,4 +8,5 @@ export const it: typeof en = {
     error: 'Impossibile scaricare il catalogo. Collegati a internet e riprova.',
     retry: 'Riprova',
   },
+  sets: { enOnly: 'Solo EN', allSeries: 'Tutte', empty: 'Ancora nessuna espansione in questa lingua.' },
 };
