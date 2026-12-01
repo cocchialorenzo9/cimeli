@@ -21,7 +21,7 @@ export const en = {
     isThis: 'Is this:', pickOne: 'Which one is it?', notIdentified: 'Not identified', search: 'Search by name or number',
     noResults: 'No cards found.', add: 'Add', addNext: 'Add + scan next', notThis: 'Not this one', close: 'Close',
     alreadyHave: 'You already have this card ({{quantity}}).', addAnother: 'Add another', cancel: 'Cancel', variant: 'Variant',
-    enOnly: 'EN only', error: "Couldn't save the card. Try again.",
+    enOnly: 'EN only', error: "Couldn't save the card. Try again.", added: '✓ Added {{name}}',
   },
   collection: { cards: 'My cards', history: 'History', emptyCards: 'No cards yet. Scan one to start your collection.', emptyHistory: 'Nothing scanned yet.' },
   settings: {

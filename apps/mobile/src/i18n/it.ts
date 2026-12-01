@@ -23,7 +23,7 @@ export const it: typeof en = {
     isThis: 'È questa:', pickOne: 'Quale è?', notIdentified: 'Non identificata', search: 'Cerca per nome o numero',
     noResults: 'Nessuna carta trovata.', add: 'Aggiungi', addNext: 'Aggiungi + scansiona la prossima', notThis: 'Non è questa', close: 'Chiudi',
     alreadyHave: 'Hai già questa carta ({{quantity}}).', addAnother: 'Aggiungine un\'altra', cancel: 'Annulla', variant: 'Variante',
-    enOnly: 'Solo EN', error: 'Impossibile salvare la carta. Riprova.',
+    enOnly: 'Solo EN', error: 'Impossibile salvare la carta. Riprova.', added: '✓ Aggiunta: {{name}}',
   },
   collection: { cards: 'Le mie carte', history: 'Cronologia', emptyCards: 'Ancora nessuna carta. Scansionane una per iniziare la collezione.', emptyHistory: 'Ancora nessuna scansione.' },
   settings: {

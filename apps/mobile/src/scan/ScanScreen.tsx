@@ -28,6 +28,8 @@ export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boole
   const [strip, setStrip] = useState<OcrLine[]>([]);
   const [imageSize, setImageSize] = useState<Size | null>(null);
   const [debugText, setDebugText] = useState('');
+  const [added, setAdded] = useState<string | null>(null);
+  useEffect(() => { if (!added) return; const id = setTimeout(() => setAdded(null), 2200); return () => clearTimeout(id); }, [added]);
 
   const stab = useRef(createStabilizer());
   const paused = useRef(false);
@@ -82,6 +84,7 @@ export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boole
       {!canScan && <View style={styles.center}><Text style={styles.msg}>{!hasPermission ? t('scan.cameraPermission') : t('scan.noCamera')}</Text></View>}
       {!result && (
         <View style={styles.hintBar}>
+          {added && <Text accessibilityLiveRegion="polite" style={styles.added} numberOfLines={1}>{t('scan.added', { name: added })}</Text>}
           <Pressable onLongPress={() => setDebugOn((d) => !d)} delayLongPress={800}><Text style={styles.hint}>{t('scan.hint')}</Text></Pressable>
           {debugOn && <Text style={styles.raw}>{strip.map((l) => l.text).join('\n') || '–'}{'\n'}{debugText}</Text>}
           {__DEV__ && <DevReading onText={(text) => { for (let i = 0; i < 3; i++) onText(text); }} />}
@@ -92,7 +95,7 @@ export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boole
           db={db}
           identification={result}
           onClose={reset}
-          onAdded={(scanNext, card) => { reset(); if (!scanNext) onOpenCard(card); }}
+          onAdded={(scanNext, card) => { reset(); if (scanNext) setAdded(card.name); else onOpenCard(card); }}
         />
       )}
     </View>
@@ -119,6 +122,7 @@ const styles = StyleSheet.create({
   guide: { borderColor: colors.gold, borderWidth: 2, borderRadius: 12 },
   line: { borderColor: '#60A5FA', borderWidth: 1 },
   hintBar: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16, paddingBottom: 28, backgroundColor: '#0C0B10CC', gap: 8 },
+  added: { alignSelf: 'center', color: colors.bg, backgroundColor: colors.good, fontSize: 15, fontWeight: '700', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, overflow: 'hidden', maxWidth: '100%' },
   hint: { color: colors.gold, fontSize: 18, fontWeight: '700', textAlign: 'center' },
   raw: { color: colors.muted, fontFamily: 'Menlo', fontSize: 12 },
   dev: { flexDirection: 'row', gap: 8 },
