@@ -1055,11 +1055,11 @@ Synthesized from this review's findings. Each task derives from a specific findi
   - Surfaced by: Scope Challenge — R1/D4, R21/D29, outside voice #10
   - Files: apps/mobile/src/catalog/, apps/mobile/src/db/
   - Verify: `jest catalog` (ID parsing incl. "exu-!", "swsh3.5-1", "SV2a-006"; tcgp excluded; interrupted sync leaves no rows)
-- [ ] **T3 (P1, human: ~1d / CC: ~45min)** — recognition — Printed-code matcher on the phone with auto-accept and prefill rules
+- [x] **T3 (P1, human: ~1d / CC: ~45min)** — recognition — Printed-code matcher on the phone with auto-accept and prefill rules
   - Surfaced by: Architecture — R20/D25, D11a, confidence clarification
   - Files: apps/mobile/src/recognition/resolver.ts
   - Verify: `jest resolver` table-driven: exact ja/it match, ambiguous, no match, EN-only set, lone candidate
-- [ ] **T4 (P1, human: ~1d / CC: ~45min)** — dex — OwnedCopy identity key, duplicates, completion ring, scan history retention
+- [x] **T4 (P1, human: ~1d / CC: ~45min)** — dex — OwnedCopy identity key, duplicates, completion ring, scan history retention
   - Surfaced by: Code quality — D11b, design data model
   - Files: apps/mobile/src/dex/
   - Verify: `jest dex` (null condition matches only null; completion = owned ÷ cardCountTotal; purge rule)

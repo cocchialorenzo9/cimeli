@@ -4,7 +4,10 @@ import type { Db, SqlValue } from './types';
 function wrap(raw: SQLite.SQLiteDatabase): Db {
   const db: Db = {
     exec: (sql) => raw.execAsync(sql),
-    run: async (sql, params = []) => { await raw.runAsync(sql, params); },
+    run: async (sql, params = []) => {
+      const r = await raw.runAsync(sql, params);
+      return { lastInsertRowId: r.lastInsertRowId, changes: r.changes };
+    },
     runMany: async (sql, rows) => {
       const stmt = await raw.prepareAsync(sql);
       try { for (const r of rows) await stmt.executeAsync(r as SqlValue[]); }

@@ -6,7 +6,10 @@ export function memoryDb(): Db {
   const raw = new DatabaseSync(':memory:');
   const db: Db = {
     exec: async (sql) => { raw.exec(sql); },
-    run: async (sql, params = []) => { raw.prepare(sql).run(...params); },
+    run: async (sql, params = []) => {
+      const r = raw.prepare(sql).run(...params);
+      return { lastInsertRowId: Number(r.lastInsertRowid), changes: Number(r.changes) };
+    },
     runMany: async (sql, rows) => { const s = raw.prepare(sql); for (const r of rows) s.run(...(r as SqlValue[])); },
     all: async <T>(sql: string, params: SqlValue[] = []) => raw.prepare(sql).all(...params) as T[],
     transaction: async (fn) => {

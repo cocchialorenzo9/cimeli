@@ -18,6 +18,15 @@ CREATE TABLE IF NOT EXISTS CatalogCard (
 );
 CREATE INDEX IF NOT EXISTS CatalogCard_set ON CatalogCard (setId, lang);
 CREATE INDEX IF NOT EXISTS CatalogCard_name ON CatalogCard (name);
+CREATE TABLE IF NOT EXISTS OwnedCopy (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, cardId TEXT NOT NULL, language TEXT NOT NULL, variant TEXT NOT NULL,
+  condition TEXT, quantity INTEGER NOT NULL CHECK (quantity >= 1), addedAt INTEGER NOT NULL, photoUri TEXT
+);
+CREATE INDEX IF NOT EXISTS OwnedCopy_card ON OwnedCopy (cardId);
+CREATE TABLE IF NOT EXISTS ScanEvent (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, cardId TEXT, candidatesJson TEXT NOT NULL, language TEXT,
+  photoUri TEXT, takenAt INTEGER NOT NULL, addedToDex INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS Meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 
