@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { startBackfill } from '../catalog/backfill';
 import { CatalogGate } from '../catalog/CatalogGate';
 import { DbProvider } from '../db/DbContext';
 import { openDb } from '../db/expoDb';
@@ -32,8 +33,15 @@ export default function RootLayout() {
     <DbProvider db={db}>
       <StatusBar style="light" />
       <CatalogGate db={db}>
+        <BackfillOnReady db={db} />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
       </CatalogGate>
     </DbProvider>
   );
+}
+
+/** Mounted inside the catalogue gate, so it starts only once the catalogue is ready: fetches details for owned cards that lack them. */
+function BackfillOnReady({ db }: { db: Db }) {
+  useEffect(() => { startBackfill(db); }, [db]);
+  return null;
 }

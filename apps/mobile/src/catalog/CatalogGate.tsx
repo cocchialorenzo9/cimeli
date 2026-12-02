@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { Db } from '../db/types';
 import { getMeta } from '../db/meta';
 import { colors } from '../ui/theme';
+import { startBackfill } from './backfill';
 import { enrichSets, syncCatalog } from './sync';
 import { tcgdexFetch, type FetchJson } from './tcgdex';
 import { font } from '../ui/typography';
@@ -23,7 +24,7 @@ export function CatalogGate({ db, fetchJson = tcgdexFetch, now = Date.now, child
 
   useEffect(() => {
     let live = true;
-    const refresh = () => syncCatalog(db, fetchJson).then(() => enrichSets(db, fetchJson));
+    const refresh = () => syncCatalog(db, fetchJson).then(() => { startBackfill(db, fetchJson); return enrichSets(db, fetchJson); }); // the re-sync erased every card's details
     (async () => {
       const syncedAt = await getMeta(db, 'catalogSyncedAt');
       if (syncedAt) {

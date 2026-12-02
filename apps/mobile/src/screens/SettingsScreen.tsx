@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { startBackfill } from '../catalog/backfill';
 import { enrichSets, syncCatalog } from '../catalog/sync';
 import { tcgdexFetch, type FetchJson } from '../catalog/tcgdex';
 import { getMeta } from '../db/meta';
@@ -59,6 +60,7 @@ export function SettingsScreen({ db, deviceLanguage, version, fetchJson = tcgdex
       setSyncedAt(Number(await getMeta(db, 'catalogSyncedAt')));
       setSync('ok');
       enrichSets(db, fetchJson).catch(() => {});
+      startBackfill(db, fetchJson); // the re-sync erased every card's details: fetch them again for owned cards
     } catch {
       setSync('failed'); // all-or-nothing: the previous catalogue is untouched
     }

@@ -8,6 +8,7 @@ import type { Lang } from '../db/schema';
 import type { Db } from '../db/types';
 import { favKey, getCardLangs, getFavSets, toggleFavSet } from '../dex/prefs';
 import { setLogoUri } from '../ui/images';
+import { Chip } from '../ui/Chip';
 import { Segmented } from '../ui/Segmented';
 import { colors } from '../ui/theme';
 import { font } from '../ui/typography';
@@ -118,14 +119,6 @@ export function SetsScreen({ db, onOpenSet, refreshKey = 0 }: { db: Db; onOpenSe
   );
 }
 
-function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[styles.chip, on && styles.chipOn]}>
-      <Text style={[styles.chipText, on && styles.chipTextOn]} numberOfLines={1}>{label}</Text>
-    </Pressable>
-  );
-}
-
 function SetTile({ set, fav, onPress, onStar }: { set: SetListItem; fav: boolean; onPress: () => void; onStar: () => void }) {
   const { t } = useTranslation();
   const logo = setLogoUri(set.logoUrl);
@@ -164,10 +157,6 @@ const styles = StyleSheet.create({
   // never let the list below squash the chip row: a shrunk horizontal ScrollView clips the chips' bottom half
   chipBar: { flexGrow: 0, flexShrink: 0, marginTop: 10 },
   chips: { paddingHorizontal: 12, paddingVertical: 2, gap: 8, alignItems: 'center' },
-  chip: { paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', borderRadius: 18, backgroundColor: colors.panel, maxWidth: 260 },
-  chipOn: { backgroundColor: colors.text },
-  chipText: { color: colors.text, fontSize: 15, fontFamily: font.medium },
-  chipTextOn: { color: colors.bg, fontFamily: font.bold },
   list: { padding: 12, paddingBottom: 32 },
   sectionTitle: { color: colors.text, fontSize: 19, fontFamily: font.display, marginTop: 12, marginBottom: 10 },
   sectionCount: { color: colors.muted, fontFamily: font.displayMedium },

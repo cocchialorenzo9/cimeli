@@ -53,6 +53,14 @@ export const en = {
     joined: 'Joined: {{first}}', joinedMore: 'Joined: {{first}} +{{count}}', alreadyIn: 'Already in: {{first}}', alreadyInMore: 'Already in: {{first}} +{{count}}',
     inBinders: 'In binders', notInBinder: 'Not in any binder', openAt: 'Open {{name}}',
   },
+  filters: {
+    pokemon: 'Pokémon', artist: 'Artist', set: 'Set', language: 'Language', variant: 'Variant',
+    chip: '{{kind}}: {{value}}', chipMore: '{{kind}}: {{value}} +{{count}}', chipLabel: '{{kind}} filter, {{value}}, selected', chipEmpty: '{{kind}} filter', clear: 'Clear {{kind}} filter',
+    search: 'Search', nothing: 'Nothing to pick yet.', nothingLoading: 'Nothing to pick yet. Card details are still loading.', done: 'Done ({{count}})', doneNone: 'Done',
+    rowCount_one: '{{count}} card', rowCount_other: '{{count}} cards', row: '{{name}}, {{count}}, {{state}}', rowOn: 'selected', rowOff: 'not selected',
+    count_one: '{{count}} card', count_other: '{{count}} cards', countSoFar_one: '{{count}} card so far', countSoFar_other: '{{count}} cards so far',
+    noMatch: 'No cards match these filters.', clearAll: 'Clear all', loading: 'Fetching card details {{done}} of {{total}}',
+  },
   settings: {
     dragLang: 'Reorder {{name}}', moveUp: 'Move up', moveDown: 'Move down',
     language: 'App language', system: 'System', cardLangs: 'Card languages', cardLangsHint: 'Sets and search show only these. Drag ≡ to change their order.', lastLang: 'Keep at least one language.',

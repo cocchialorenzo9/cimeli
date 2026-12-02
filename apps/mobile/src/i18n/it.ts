@@ -55,6 +55,14 @@ export const it: typeof en = {
     joined: 'Aggiunta a: {{first}}', joinedMore: 'Aggiunta a: {{first}} +{{count}}', alreadyIn: 'Già in: {{first}}', alreadyInMore: 'Già in: {{first}} +{{count}}',
     inBinders: 'Nei raccoglitori', notInBinder: 'In nessun raccoglitore', openAt: 'Apri {{name}}',
   },
+  filters: {
+    pokemon: 'Pokémon', artist: 'Illustratore', set: 'Espansione', language: 'Lingua', variant: 'Variante',
+    chip: '{{kind}}: {{value}}', chipMore: '{{kind}}: {{value}} +{{count}}', chipLabel: 'Filtro {{kind}}, {{value}}, selezionato', chipEmpty: 'Filtro {{kind}}', clear: 'Togli il filtro {{kind}}',
+    search: 'Cerca', nothing: 'Ancora niente da scegliere.', nothingLoading: 'Ancora niente da scegliere. I dettagli delle carte si stanno ancora caricando.', done: 'Fatto ({{count}})', doneNone: 'Fatto',
+    rowCount_one: '{{count}} carta', rowCount_other: '{{count}} carte', row: '{{name}}, {{count}}, {{state}}', rowOn: 'selezionato', rowOff: 'non selezionato',
+    count_one: '{{count}} carta', count_other: '{{count}} carte', countSoFar_one: '{{count}} carta finora', countSoFar_other: '{{count}} carte finora',
+    noMatch: 'Nessuna carta corrisponde a questi filtri.', clearAll: 'Azzera tutto', loading: 'Scarico i dettagli delle carte {{done}} di {{total}}',
+  },
   settings: {
     dragLang: 'Riordina {{name}}', moveUp: 'Sposta su', moveDown: 'Sposta giù',
     language: "Lingua dell'app", system: 'Sistema', cardLangs: 'Lingue delle carte', cardLangsHint: 'Espansioni e ricerca mostrano solo queste. Trascina ≡ per cambiarne l’ordine.', lastLang: 'Tieni almeno una lingua.',

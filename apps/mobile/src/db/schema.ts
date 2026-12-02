@@ -31,6 +31,13 @@ CREATE TABLE IF NOT EXISTS ScanEvent (
   id INTEGER PRIMARY KEY AUTOINCREMENT, cardId TEXT, candidatesJson TEXT NOT NULL, language TEXT,
   photoUri TEXT, takenAt INTEGER NOT NULL, addedToDex INTEGER NOT NULL DEFAULT 0
 );
+-- national dex numbers of a card, one row per Pokémon (tag-team cards have several); dexId 0 = checked, no Pokémon (Trainer, Energy).
+-- Separate from CatalogCard so a catalogue re-sync (which deletes and re-inserts those rows) cannot erase it.
+CREATE TABLE IF NOT EXISTS CatalogCardDex (
+  cardId TEXT NOT NULL, lang TEXT NOT NULL, dexId INTEGER NOT NULL,
+  PRIMARY KEY (cardId, lang, dexId)
+);
+CREATE INDEX IF NOT EXISTS CatalogCardDex_dex ON CatalogCardDex (dexId);
 CREATE TABLE IF NOT EXISTS Binder (
   id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('set','picks')),
   setId TEXT, lang TEXT, createdAt INTEGER NOT NULL

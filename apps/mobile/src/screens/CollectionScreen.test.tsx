@@ -5,7 +5,7 @@ import { recordScan } from '../dex/scans';
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
 import type { Db } from '../db/types';
-import { listCollection, listHistory } from '../dex/collection';
+import { queryCollection, listHistory } from '../dex/collection';
 import { CollectionScreen } from './CollectionScreen';
 
 let db: Db;
@@ -20,13 +20,13 @@ describe('queries', () => {
     await addCopy(db, { cardId: 'SV8-031', language: 'ja', variant: 'normal' }, { now: 10 });
     await addCopy(db, { cardId: 'SV8-031', language: 'ja', variant: 'holo' }, { now: 20 });
     await addCopy(db, { cardId: 'sv01-001', language: 'en', variant: 'normal' }, { now: 30 });
-    const rows = await listCollection(db);
+    const rows = await queryCollection(db);
     expect(rows.map((r) => [r.cardId, r.quantity, r.name])).toEqual([['sv01-001', 1, 'Sprigatito EN'], ['SV8-031', 2, 'Pikachu ex']]);
   });
 
   it('collection: a card missing from the catalogue is skipped, not shown broken', async () => {
     await addCopy(db, { cardId: 'gone-1', language: 'ja', variant: 'normal' });
-    expect(await listCollection(db)).toEqual([]);
+    expect(await queryCollection(db)).toEqual([]);
   });
 
   it('history: only scans that were added, newest first', async () => {
