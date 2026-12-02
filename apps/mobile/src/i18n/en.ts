@@ -41,7 +41,7 @@ export const en = {
     deleteTitle: 'Delete “{{name}}”?', deleteBody: 'Your cards stay in your collection.', 
     progress: '{{owned}} of {{total}}', complete: '{{total}} of {{total}} · Complete', meta: '{{lang}} · {{id}}', enOnly: 'EN only',
     caption: 'Page {{page}} of {{pages}} · #{{from}} to #{{to}} · {{owned}} of {{count}}', captionEmpty: 'Page 1 of 1',
-    captionPage: 'Page {{page}} of {{pages}}', bubble: 'Page {{page}} · #{{number}}',
+    captionPicks: 'Page {{page}} of {{pages}} · {{owned}} of {{count}}', captionPage: 'Page {{page}} of {{pages}}', bubble: 'Page {{page}} · #{{number}}',
     prev: 'Previous page', next: 'Next page', handle: 'Binder page', handleValue: 'Page {{page}} of {{pages}}',
     hint: 'Dimmed pockets are cards you do not have yet.', hintOk: 'Got it',
     pocketOwned: '{{name}}, number {{number}}, owned', pocketMissing: '{{name}}, number {{number}}, missing',

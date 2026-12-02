@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors } from './theme';
 import { font } from './typography';
 
 /** The bottom sheet pattern of the scan confirmation (DESIGN.md "Bottom sheet"): backdrop, 20pt top radius, max height 82%. */
 export function Sheet({ title, closeLabel, onClose, children }: { title: string; closeLabel: string; onClose: () => void; children: ReactNode }) {
   return (
-    <View style={styles.wrap} pointerEvents="box-none">
+    // a Modal covers the whole screen, so the keyboard offset is measured against the screen and the sheet rises above the keyboard
+    // instead of being covered (inside the tab content, KeyboardAvoidingView measured the wrong frame)
+    <Modal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+    <KeyboardAvoidingView style={styles.wrap} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={closeLabel} />
       <View style={styles.sheet} accessibilityViewIsModal>
         <View style={styles.head}>
@@ -15,7 +18,8 @@ export function Sheet({ title, closeLabel, onClose, children }: { title: string;
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>{children}</ScrollView>
       </View>
-    </View>
+    </KeyboardAvoidingView>
+    </Modal>
   );
 }
 
@@ -35,7 +39,7 @@ export function SheetButton({ label, onPress, primary, disabled }: { label: stri
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end' },
+  wrap: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,backgroundColor: '#0C0B10B3' },
   sheet: { backgroundColor: colors.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '82%', borderTopWidth: 1, borderColor: colors.panel },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, paddingBottom: 4 },

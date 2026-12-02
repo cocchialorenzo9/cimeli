@@ -43,7 +43,7 @@ export const it: typeof en = {
     deleteTitle: 'Eliminare “{{name}}”?', deleteBody: 'Le tue carte restano nella collezione.',
     progress: '{{owned}} di {{total}}', complete: '{{total}} di {{total}} · Completo', meta: '{{lang}} · {{id}}', enOnly: 'Solo EN',
     caption: 'Pagina {{page}} di {{pages}} · da n. {{from}} a n. {{to}} · {{owned}} di {{count}}', captionEmpty: 'Pagina 1 di 1',
-    captionPage: 'Pagina {{page}} di {{pages}}', bubble: 'Pagina {{page}} · n. {{number}}',
+    captionPicks: 'Pagina {{page}} di {{pages}} · {{owned}} di {{count}}', captionPage: 'Pagina {{page}} di {{pages}}', bubble: 'Pagina {{page}} · n. {{number}}',
     prev: 'Pagina precedente', next: 'Pagina successiva', handle: 'Pagina del raccoglitore', handleValue: 'Pagina {{page}} di {{pages}}',
     hint: 'Le tasche in ombra sono carte che non hai ancora.', hintOk: 'Ho capito',
     pocketOwned: '{{name}}, numero {{number}}, posseduta', pocketMissing: '{{name}}, numero {{number}}, mancante',

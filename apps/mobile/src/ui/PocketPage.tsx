@@ -80,15 +80,12 @@ function PocketTile({ pocket: p, w, h, onOpen, fill }: { pocket: Pocket; w: numb
       {!loaded && <Text style={styles.tileNumber}>{p.localId}</Text>}
       {uri && (
         <FadeIn on={fill}>
-          <Image
-            testID={p.owned ? undefined : 'ghost'}
-            source={{ uri }}
-            style={[StyleSheet.absoluteFill, !p.owned && styles.ghost]}
-            contentFit="cover"
-            transition={120}
-            onLoad={() => setLoaded(true)}
-            accessibilityIgnoresInvertColors
-          />
+          {/* the filter goes on a plain View: on the expo-image view itself iOS ignored it and ghosts stayed in colour */}
+          <View testID={p.owned ? undefined : 'ghost'} style={[StyleSheet.absoluteFill, !p.owned && styles.ghost]}>
+            <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} onLoad={() => setLoaded(true)} accessibilityIgnoresInvertColors />
+            {/* grey layer blended in "saturation" mode: strips the colour of the art under it */}
+            {!p.owned && <View testID="desaturate" pointerEvents="none" style={styles.desaturate} />}
+          </View>
         </FadeIn>
       )}
       {!p.owned && <View style={styles.number} pointerEvents="none"><Text style={styles.numberText}>{p.localId}</Text></View>}
@@ -110,8 +107,9 @@ const styles = StyleSheet.create({
   tile: { backgroundColor: colors.track, alignItems: 'center', justifyContent: 'center' },
   tileNumber: { color: colors.muted, fontFamily: font.semibold, fontSize: 13, fontVariant: ['tabular-nums'] },
   empty: { backgroundColor: colors.bg },
-  // desaturated and at 25% so a missing card is still recognisable, and the number stays readable on top
-  ghost: { opacity: 0.25, filter: [{ grayscale: 1 }] },
+  // 25% (desaturated by the overlay above: the `filter` style was ignored on the iOS image view) so a missing card is still recognisable
+  ghost: { opacity: 0.25 },
+  desaturate: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#808080', mixBlendMode: 'saturation' },
   number: { position: 'absolute', left: 0, right: 0, bottom: 4, alignItems: 'center' },
   numberText: { color: colors.text, fontFamily: font.semibold, fontSize: 11, fontVariant: ['tabular-nums'], backgroundColor: '#0C0B10B3', paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, overflow: 'hidden' },
 });

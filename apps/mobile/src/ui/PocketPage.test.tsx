@@ -20,7 +20,7 @@ describe('PocketPage', () => {
     expect(screen.getAllByText('007').length).toBeGreaterThan(0);
     const ghost = screen.getByTestId('ghost');
     expect(JSON.stringify(ghost.props.style)).toMatch(/"opacity":0.25/);
-    expect(JSON.stringify(ghost.props.style)).toMatch(/grayscale/);
+    expect(screen.getByTestId('desaturate').props.style).toMatchObject({ mixBlendMode: 'saturation' });
   });
 
   it('opens the pocket that was pressed', async () => {

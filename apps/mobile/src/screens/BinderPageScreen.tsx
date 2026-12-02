@@ -92,7 +92,9 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
 
   let caption = t('binder.captionEmpty');
   const r = rangeOf(page);
-  if (total > 0 && r) caption = t('binder.caption', { page: page + 1, pages, from: r.from, to: r.to, owned: slice(page).filter((p) => p.owned).length, count: slice(page).length });
+  // a picked binder mixes sets, so its pockets have no meaningful number range
+  if (total > 0 && r && binder.kind === 'picks') caption = t('binder.captionPicks', { page: page + 1, pages, owned: slice(page).filter((p) => p.owned).length, count: slice(page).length });
+  else if (total > 0 && r) caption = t('binder.caption', { page: page + 1, pages, from: r.from, to: r.to, owned: slice(page).filter((p) => p.owned).length, count: slice(page).length });
 
   const openCard = (p: Pocket) => onOpenCard(p.cardId, p.lang);
 
@@ -121,7 +123,7 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
                 page={page}
                 ratio={total ? owned / total : 0}
                 onJump={goTo}
-                bubble={(p) => t('binder.bubble', { page: p + 1, number: rangeOf(p)?.from ?? '' })}
+                bubble={(p) => (binder.kind === 'picks' ? t('binder.captionPage', { page: p + 1, pages }) : t('binder.bubble', { page: p + 1, number: rangeOf(p)?.from ?? '' }))}
                 labels={{ name: t('binder.handle'), value: t('binder.handleValue', { page: page + 1, pages }) }}
               />
               {total === 0 ? (
