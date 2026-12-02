@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getMeta, setMeta } from '../db/meta';
 import type { Lang } from '../db/schema';
 import type { Db } from '../db/types';
-import { binderPage, deleteBinder, pageCount, pageOf, PAGE_SIZE, renameBinder, type BinderPage, type Pocket } from '../dex/binders';
+import { binderPage, deleteBinder, getBinder, pageCount, pageOf, PAGE_SIZE, renameBinder, type BinderPage, type Pocket } from '../dex/binders';
 import { PocketPage } from '../ui/PocketPage';
 import { ProgressHandle } from '../ui/ProgressHandle';
 import { Sheet, SheetButton } from '../ui/Sheet';
@@ -58,6 +58,8 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
   useEffect(() => {
     let live = true;
     (async () => {
+      // a binder deleted from another screen of the stack (card page -> binder -> delete -> back) is gone: leave instead of showing stale pockets
+      if (!(await getBinder(db, binderId))) { if (live) onDeleted(); return; }
       const d = await binderPage(db, binderId, uiLang);
       if (!live) return;
       setData(d);

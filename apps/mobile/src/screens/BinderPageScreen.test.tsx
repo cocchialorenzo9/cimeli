@@ -4,7 +4,7 @@ import i18n from '../i18n';
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
 import type { Db } from '../db/types';
-import { addPick, createPicksBinder, createSetBinder, listBinders } from '../dex/binders';
+import { addPick, createPicksBinder, createSetBinder, deleteBinder, listBinders } from '../dex/binders';
 import { addCopy } from '../dex/dex';
 import { BinderPageScreen } from './BinderPageScreen';
 
@@ -103,6 +103,18 @@ describe('BinderPageScreen: set binder', () => {
     await render(<BinderPageScreen {...props(id)} />);
     await screen.findByText('0 of 12');
     expect(screen.queryByText('Dimmed pockets are cards you do not have yet.')).toBeNull();
+  });
+});
+
+describe('BinderPageScreen: a binder that no longer exists', () => {
+  it('leaves the screen instead of showing stale pockets when it was deleted elsewhere', async () => {
+    const id = await createPicksBinder(db, 'Gone soon');
+    const onDeleted = jest.fn();
+    const first = await render(<BinderPageScreen {...props(id, { onDeleted })} />);
+    await screen.findByText('No cards yet. Add the cards you want in this binder.');
+    await deleteBinder(db, id);
+    await first.rerender(<BinderPageScreen {...props(id, { onDeleted, refreshKey: 1 })} />);
+    await waitFor(() => expect(onDeleted).toHaveBeenCalled());
   });
 });
 
