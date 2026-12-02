@@ -34,7 +34,7 @@ export function ScanScreen({ db, focused, onOpenCard, onOpenBinder }: { db: Db; 
   const [debugText, setDebugText] = useState('');
   const [added, setAdded] = useState<{ name: string; cardId: string; wasOwned: boolean; binders: Binder[] } | null>(null);
   // a toast that names binders stays a little longer: it can be tapped
-  useEffect(() => { if (!added) return; const id = setTimeout(() => setAdded(null), added.binders.length > 0 ? 4000 : 2200); return () => clearTimeout(id); }, [added]);
+  useEffect(() => { if (!added) return; const id = setTimeout(() => setAdded(null), added.binders.length > 0 ? 6000 : 2200); return () => clearTimeout(id); }, [added]);
 
   const stab = useRef(createStabilizer());
   const paused = useRef(false);
