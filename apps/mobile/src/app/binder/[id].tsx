@@ -18,6 +18,7 @@ export default function BinderRoute() {
   useFocusEffect(useCallback(() => setRefreshKey((k) => k + 1), []));
   const [name, setName] = useState('');
   const [menu, setMenu] = useState(false);
+  const [dragging, setDragging] = useState(false);
   useEffect(() => { getBinder(db, binderId).then((b) => setName(b?.name ?? '')); }, [db, binderId, refreshKey]);
 
   const overflow = () => (
@@ -27,12 +28,13 @@ export default function BinderRoute() {
   );
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, headerBackButtonDisplayMode: 'minimal', title: name, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.gold, headerTitleStyle: { color: colors.text, fontFamily: font.display }, headerShadowVisible: false, headerRight: overflow }} />
+      <Stack.Screen options={{ headerShown: true, headerBackButtonDisplayMode: 'minimal', title: name, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.gold, headerTitleStyle: { color: colors.text, fontFamily: font.display }, headerShadowVisible: false, headerRight: overflow, gestureEnabled: !dragging }} />
       <BinderPageScreen
         db={db}
         binderId={binderId}
         initialCardId={card}
         fillCardId={fill === '1' ? card : undefined}
+        onHandleDrag={setDragging}
         refreshKey={refreshKey}
         menuOpen={menu}
         onCloseMenu={() => setMenu(false)}

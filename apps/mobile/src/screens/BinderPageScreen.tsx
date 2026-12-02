@@ -22,13 +22,15 @@ type Dialog = 'rename' | 'delete' | 'add' | 'arrange' | null;
  * a caption row and prev / next buttons. The same screen serves set binders and picked binders.
  * The header's overflow button is owned by the route; it passes `menuOpen` and `onCloseMenu`.
  */
-export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menuOpen, onCloseMenu, onDeleted, onRenamed, onOpenCard, onOpenSettings, refreshKey = 0 }: {
+export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, onHandleDrag, menuOpen, onCloseMenu, onDeleted, onRenamed, onOpenCard, onOpenSettings, refreshKey = 0 }: {
   db: Db;
   binderId: number;
   /** open at the page holding this card (from the scan toast) */
   initialCardId?: string;
   /** the card that was just added: its pocket fills with a short fade */
   fillCardId?: string;
+  /** the page handle is being dragged: the route disables swipe-back meanwhile */
+  onHandleDrag?: (dragging: boolean) => void;
   menuOpen: boolean;
   onCloseMenu: () => void;
   onDeleted: () => void;
@@ -125,6 +127,7 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
                 page={page}
                 ratio={total ? owned / total : 0}
                 onJump={goTo}
+                onDragging={onHandleDrag}
                 bubble={(p) => (binder.kind === 'picks' ? t('binder.captionPage', { page: p + 1, pages }) : t('binder.bubble', { page: p + 1, number: rangeOf(p)?.from ?? '' }))}
                 labels={{ name: t('binder.handle'), value: t('binder.handleValue', { page: page + 1, pages }) }}
               />

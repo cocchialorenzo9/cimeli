@@ -13,23 +13,28 @@ export function pageAt(x: number, width: number, pages: number): number {
 }
 
 /**
- * The thin bar of a binder page: gold fill = owned progress (`ratio`), and a white 44pt handle that sits on it showing the current
- * page. Dragging the handle jumps through the pages; a bubble names the page under the finger. With one page there is no handle.
+ * The thin bar of a binder page: a white 44pt handle that sits on it showing the current page, with the gold fill running from the
+ * left edge to the handle, so the gold follows it (how far through the binder you are). With one page there is no handle and the
+ * fill shows owned progress (`ratio`) instead. The owned count is the text above the bar; a gauge for it is in TODOS.md.
+ * Dragging the handle jumps through the pages; a bubble names the page under the finger.
  * For screen readers the handle is an adjustable control (increment / decrement move one page).
  */
-export function ProgressHandle({ pages, page, ratio, onJump, bubble, labels }: {
+export function ProgressHandle({ pages, page, ratio, onJump, onDragging, bubble, labels }: {
   pages: number;
   page: number;
+  /** owned share, used for the fill only when there is a single page (no handle) */
   ratio: number;
   onJump: (page: number) => void;
+  /** true while the handle is held: the screen turns off iOS swipe-back so a drag to the right does not leave the binder */
+  onDragging?: (dragging: boolean) => void;
   /** text of the bubble while dragging, for a page index */
   bubble: (page: number) => string;
   labels: { name: string; value: string };
 }) {
   const [width, setWidth] = useState(0);
   const [drag, setDrag] = useState<number | null>(null);
-  const live = useRef({ page, pages, width, onJump });
-  live.current = { page, pages, width, onJump };
+  const live = useRef({ page, pages, width, onJump, onDragging });
+  live.current = { page, pages, width, onJump, onDragging };
   const startX = useRef(0);
 
   const centre = (p: number, w: number) => HANDLE / 2 + (pages > 1 ? (p / (pages - 1)) * Math.max(0, w - HANDLE) : 0);
@@ -43,6 +48,7 @@ export function ProgressHandle({ pages, page, ratio, onJump, bubble, labels }: {
         const l = live.current;
         startX.current = HANDLE / 2 + (l.pages > 1 ? (l.page / (l.pages - 1)) * Math.max(0, l.width - HANDLE) : 0);
         setDrag(l.page);
+        l.onDragging?.(true);
       },
       onPanResponderMove: (_e, g) => {
         const l = live.current;
@@ -50,8 +56,8 @@ export function ProgressHandle({ pages, page, ratio, onJump, bubble, labels }: {
         setDrag(next);
         if (next !== l.page) l.onJump(next);
       },
-      onPanResponderRelease: () => setDrag(null),
-      onPanResponderTerminate: () => setDrag(null),
+      onPanResponderRelease: () => { setDrag(null); live.current.onDragging?.(false); },
+      onPanResponderTerminate: () => { setDrag(null); live.current.onDragging?.(false); },
     }),
   ).current;
 
@@ -61,7 +67,9 @@ export function ProgressHandle({ pages, page, ratio, onJump, bubble, labels }: {
   const x = centre(shown, width);
   return (
     <View style={styles.wrap} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
-      <View style={styles.rail}>{ratio > 0 && <View style={[styles.fill, { width: `${Math.min(100, Math.max(2, ratio * 100))}%` }]} />}</View>
+      <View style={styles.rail}>
+        {pages > 1 ? <View style={[styles.fill, { width: x }]} /> : ratio > 0 && <View style={[styles.fill, { width: `${Math.min(100, Math.max(2, ratio * 100))}%` }]} />}
+      </View>
       {pages > 1 && (
         <>
           {drag !== null && (
@@ -92,7 +100,8 @@ export function ProgressHandle({ pages, page, ratio, onJump, bubble, labels }: {
 }
 
 const styles = StyleSheet.create({
-  wrap: { height: HANDLE, justifyContent: 'center' },
+  // inset from the screen edge: a handle on the first page would otherwise sit inside iOS's swipe-back zone and a drag would leave the binder
+  wrap: { height: HANDLE, justifyContent: 'center', marginHorizontal: 12 },
   rail: { height: 4, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden' },
   fill: { height: 4, borderRadius: 2, backgroundColor: colors.gold },
   handle: { position: 'absolute', top: 0, width: HANDLE, height: HANDLE, borderRadius: HANDLE / 2, backgroundColor: colors.text, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },

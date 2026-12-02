@@ -49,3 +49,15 @@
 **Effort:** M
 **Priority:** P3
 **Depends on:** Binder page (design review T1)
+
+### Owned-progress gauge on the binder page
+
+**What:** A small gauge (ring or arc) on the binder page showing how complete the binder is, separate from the page bar.
+
+**Why:** The bar's gold fill used to show owned progress while the white handle showed the page, and the two together looked like a bug (the fill stopped short of the handle). On 2026-12-02 the gold was changed to follow the handle, so the only owned-progress signal is now the "34 of 207" text; a gauge would bring the visual back without sharing the bar.
+
+**Context:** `ui/ProgressHandle.tsx` (single-page binders still use the fill for owned progress). `ui/CompletionRing.tsx` already draws a ring for the Sets screen and could be reused. Needs a DESIGN.md entry (gold is allowed for progress) and a place in the header area that does not crowd the "34 of 207" line.
+
+**Effort:** S
+**Priority:** P3
+**Depends on:** Binder page
