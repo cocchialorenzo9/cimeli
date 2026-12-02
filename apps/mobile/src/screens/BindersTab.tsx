@@ -38,7 +38,11 @@ export function BindersTab({ db, onOpenBinder, refreshKey = 0 }: { db: Db; onOpe
   const createFromSuggestion = async (s: SetSuggestion) => {
     try { onOpenBinder(await createSetBinder(db, { name: s.name, setId: s.setId, lang: s.lang })); } catch (e) {
       if (!(e instanceof BinderNameError)) throw e;
-      onOpenBinder(await createSetBinder(db, { name: `${s.name} (${s.lang.toUpperCase()})`, setId: s.setId, lang: s.lang }));
+      // the name is taken: add the language, then a number until it is free
+      for (let n = 1; ; n++) {
+        const name = `${s.name} (${s.lang.toUpperCase()})${n > 1 ? ` ${n}` : ''}`;
+        try { onOpenBinder(await createSetBinder(db, { name, setId: s.setId, lang: s.lang })); return; } catch (e2) { if (!(e2 instanceof BinderNameError)) throw e2; }
+      }
     }
   };
 

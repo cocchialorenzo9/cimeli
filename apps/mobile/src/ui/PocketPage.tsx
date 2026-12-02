@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { PAGE_SIZE, type Pocket } from '../dex/binders';
@@ -54,35 +54,45 @@ export function PocketPage({ pockets, width, onOpen, onEmptyPress, fillId, anima
                 />
               );
             }
-            const uri = cardImageUri(p.imageUrl, 'low');
-            return (
-              <Pressable
-                key={p.cardId}
-                accessibilityRole="button"
-                accessibilityLabel={t(p.owned ? 'binder.pocketOwned' : 'binder.pocketMissing', { name: p.name, number: p.localId })}
-                onPress={() => onOpen(p)}
-                style={[styles.pocket, styles.tile, { width: w, height: h }]}
-              >
-                <Text style={styles.tileNumber}>{p.localId}</Text>
-                {uri && (
-                  <FadeIn on={animate && p.owned && p.cardId === fillId}>
-                    <Image
-                      testID={p.owned ? undefined : 'ghost'}
-                      source={{ uri }}
-                      style={[StyleSheet.absoluteFill, !p.owned && styles.ghost]}
-                      contentFit="cover"
-                      transition={120}
-                      accessibilityIgnoresInvertColors
-                    />
-                  </FadeIn>
-                )}
-                {!p.owned && <View style={styles.number} pointerEvents="none"><Text style={styles.numberText}>{p.localId}</Text></View>}
-              </Pressable>
-            );
+            return <PocketTile key={p.cardId} pocket={p} w={w} h={h} onOpen={onOpen} fill={animate && p.owned && p.cardId === fillId} />;
           })}
         </View>
       ))}
     </View>
+  );
+}
+
+/**
+ * One filled or ghost pocket. The number on the track tint shows only until the art has loaded (or when there is none): once the art
+ * is there, a missing card's number is the pill on top, and the tile's own number would show through the 25% art as a double.
+ */
+function PocketTile({ pocket: p, w, h, onOpen, fill }: { pocket: Pocket; w: number; h: number; onOpen: (p: Pocket) => void; fill: boolean }) {
+  const { t } = useTranslation();
+  const [loaded, setLoaded] = useState(false);
+  const uri = cardImageUri(p.imageUrl, 'low');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t(p.owned ? 'binder.pocketOwned' : 'binder.pocketMissing', { name: p.name, number: p.localId })}
+      onPress={() => onOpen(p)}
+      style={[styles.pocket, styles.tile, { width: w, height: h }]}
+    >
+      {!loaded && <Text style={styles.tileNumber}>{p.localId}</Text>}
+      {uri && (
+        <FadeIn on={fill}>
+          <Image
+            testID={p.owned ? undefined : 'ghost'}
+            source={{ uri }}
+            style={[StyleSheet.absoluteFill, !p.owned && styles.ghost]}
+            contentFit="cover"
+            transition={120}
+            onLoad={() => setLoaded(true)}
+            accessibilityIgnoresInvertColors
+          />
+        </FadeIn>
+      )}
+      {!p.owned && <View style={styles.number} pointerEvents="none"><Text style={styles.numberText}>{p.localId}</Text></View>}
+    </Pressable>
   );
 }
 

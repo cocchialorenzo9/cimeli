@@ -47,6 +47,9 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
   const [width, setWidth] = useState(Math.min(MAX_PAGE_WIDTH, Dimensions.get('window').width) - 24);
   const list = useRef<FlatList<number>>(null);
   const started = useRef(false);
+  // the fill fade plays once: cleared shortly after opening so a page that remounts while flipping does not replay it
+  const [fillId, setFillId] = useState(fillCardId);
+  useEffect(() => { if (!fillId) return; const id = setTimeout(() => setFillId(undefined), 1000); return () => clearTimeout(id); }, [fillId]);
   const [version, setVersion] = useState(0);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -128,6 +131,7 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
                 </View>
               ) : (
                 <FlatList
+                  key={width} // a new width means new page offsets: remount at the current page
                   ref={list}
                   data={pageNumbers}
                   horizontal
@@ -141,7 +145,7 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
                   windowSize={3}
                   onMomentumScrollEnd={(e) => setPage(Math.max(0, Math.min(pages - 1, Math.round(e.nativeEvent.contentOffset.x / width))))}
                   renderItem={({ item }) => (
-                    <PocketPage pockets={slice(item)} width={width} onOpen={openCard} fillId={fillCardId} animate={!reduceMotion} onEmptyPress={binder.kind === 'picks' ? () => setDialog('add') : undefined} />
+                    <PocketPage pockets={slice(item)} width={width} onOpen={openCard} fillId={fillId} animate={!reduceMotion} onEmptyPress={binder.kind === 'picks' ? () => setDialog('add') : undefined} />
                   )}
                 />
               )}

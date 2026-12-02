@@ -116,7 +116,10 @@ async function pocketsOf(db: Db, b: Binder, uiLang: Lang): Promise<{ status: 'ok
     const rows = await listSetCards(db, b.setId ?? '', lang);
     if (rows.length === 0 && (await db.all('SELECT 1 FROM CatalogSet WHERE id = ?', [b.setId])).length === 0) return { status: 'setMissing', pockets: [], enOnly: false };
     const { enOnly } = await setCompletion(db, b.setId ?? '', lang);
-    return { status: 'ok', pockets: rows.map((r) => ({ cardId: r.id, lang: enOnly ? ('en' as Lang) : lang, localId: r.localId, name: r.name, imageUrl: r.imageUrl, quantity: r.quantity, owned: r.quantity > 0 })), enOnly };
+    // the language of the rows actually shown: the binder's, else English, else whatever the set has (same order as setRowLang)
+    const have = (await db.all<{ lang: Lang }>('SELECT lang FROM CatalogSet WHERE id = ?', [b.setId])).map((r) => r.lang);
+    const shownLang = have.includes(lang) ? lang : have.includes('en') ? ('en' as Lang) : (have[0] ?? lang);
+    return { status: 'ok', pockets: rows.map((r) => ({ cardId: r.id, lang: shownLang, localId: r.localId, name: r.name, imageUrl: r.imageUrl, quantity: r.quantity, owned: r.quantity > 0 })), enOnly };
   }
   const picks = (await picksOf(db, b.id)).map((p) => p.cardId);
   if (picks.length === 0) return { status: 'ok', pockets: [], enOnly: false };
