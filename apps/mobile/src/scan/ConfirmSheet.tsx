@@ -6,7 +6,7 @@ import { getCardDetail, type CardDetail } from '../catalog/detail';
 import { getSetName, searchCards, type CardHit } from '../catalog/sets';
 import { tcgdexFetch, type FetchJson } from '../catalog/tcgdex';
 import type { Db } from '../db/types';
-import { addCopy, type OwnedCopy } from '../dex/dex';
+import { addCopy, copiesOf, type OwnedCopy } from '../dex/dex';
 import { getCardLangs } from '../dex/prefs';
 import type { Lang } from '../db/schema';
 import { recordScan } from '../dex/scans';
@@ -37,7 +37,7 @@ export function ConfirmSheet({ db, identification, manual = false, scanNext: sho
   fetchJson?: FetchJson;
   onClose: () => void;
   /** the card was saved; `scanNext` is true for "Add + scan next" */
-  onAdded: (scanNext: boolean, card: Match) => void;
+  onAdded: (scanNext: boolean, card: Match, info: { wasOwned: boolean }) => void;
 }) {
   const { t } = useTranslation();
   const candidates = identification.kind === 'candidates' ? identification.matches : [];
@@ -84,10 +84,11 @@ export function ConfirmSheet({ db, identification, manual = false, scanNext: sho
     setBusy(true);
     setFailed(false);
     try {
+      const wasOwned = (await copiesOf(db, selected.cardId)).length > 0;
       const r = await addCopy(db, { cardId: selected.cardId, language: selected.language, variant }, { confirmDuplicate });
       if (r.kind === 'duplicate') { setDupe({ existing: r.existing, scanNext }); return; }
       await recordScan(db, { cardId: selected.cardId, candidates: candidates.map((c) => c.cardId), language: selected.language, addedToDex: true });
-      onAdded(scanNext, selected);
+      onAdded(scanNext, selected, { wasOwned });
     } catch {
       setFailed(true);
     } finally {

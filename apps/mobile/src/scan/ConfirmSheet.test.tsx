@@ -44,7 +44,7 @@ describe('one identified card', () => {
     const { user, onAdded } = await setup({ kind: 'accepted', match: match() });
     await user.press(await screen.findByRole('button', { name: 'Holo' })); // wait for the listed variants
     await user.press(screen.getByRole('button', { name: 'Add' }));
-    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(false, expect.objectContaining({ cardId: expect.any(String) })));
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(false, expect.objectContaining({ cardId: expect.any(String) }), { wasOwned: expect.any(Boolean) }));
     expect(await rows('SELECT cardId, language, variant, quantity FROM OwnedCopy')).toEqual([{ cardId: 'SV8-031', language: 'ja', variant: 'holo', quantity: 1 }]);
     expect(await rows('SELECT cardId, addedToDex FROM ScanEvent')).toEqual([{ cardId: 'SV8-031', addedToDex: 1 }]);
   });
@@ -69,7 +69,14 @@ describe('one identified card', () => {
   it('Add + scan next reports scanNext', async () => {
     const { user, onAdded } = await setup({ kind: 'accepted', match: match() });
     await user.press(screen.getByRole('button', { name: 'Add + scan next' }));
-    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(true, expect.objectContaining({ cardId: 'SV8-031' })));
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(true, expect.objectContaining({ cardId: 'SV8-031' }), { wasOwned: expect.any(Boolean) }));
+  });
+
+  it('tells the caller whether the card was already owned (any copy, any variant)', async () => {
+    await db.run("INSERT INTO OwnedCopy (cardId, language, variant, quantity, addedAt) VALUES ('SV8-031','ja','holo',1,1)");
+    const { user, onAdded } = await setup({ kind: 'accepted', match: match() }, offline); // normal is chosen, the owned copy is holo
+    await user.press(screen.getByRole('button', { name: 'Add + scan next' }));
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(true, expect.anything(), { wasOwned: true }));
   });
 
   it('works offline: variants default to normal / holo / reverse and Add still saves', async () => {
@@ -77,7 +84,7 @@ describe('one identified card', () => {
     expect(screen.getByRole('button', { name: 'Normal' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Holo' })).toBeTruthy();
     await user.press(screen.getByRole('button', { name: 'Add' }));
-    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(false, expect.objectContaining({ cardId: expect.any(String) })));
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(false, expect.objectContaining({ cardId: expect.any(String) }), { wasOwned: expect.any(Boolean) }));
     expect((await rows<{ variant: string }>('SELECT variant FROM OwnedCopy'))[0].variant).toBe('normal');
   });
 
@@ -108,7 +115,7 @@ describe('duplicates', () => {
     const { user, onAdded } = await setup({ kind: 'accepted', match: match() }, offline);
     await user.press(screen.getByRole('button', { name: 'Add + scan next' }));
     await user.press(await screen.findByRole('button', { name: 'Add another' }));
-    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(true, expect.objectContaining({ cardId: 'SV8-031' })));
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(true, expect.objectContaining({ cardId: 'SV8-031' }), { wasOwned: expect.any(Boolean) }));
   });
 
   it('Cancel goes back without adding; another variant is not a duplicate', async () => {
@@ -139,7 +146,7 @@ describe('candidates and manual search', () => {
     await user.type(screen.getByPlaceholderText('Search by name or number'), 'raich');
     await user.press(await screen.findByRole('button', { name: /Raichu/ }));
     await user.press(screen.getByRole('button', { name: 'Add' }));
-    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(false, expect.objectContaining({ cardId: expect.any(String) })));
+    await waitFor(() => expect(onAdded).toHaveBeenCalledWith(false, expect.objectContaining({ cardId: expect.any(String) }), { wasOwned: expect.any(Boolean) }));
     expect((await rows<{ cardId: string; language: string }>('SELECT cardId, language FROM OwnedCopy'))).toEqual([{ cardId: 'SV8-032', language: 'ja' }]);
   });
 

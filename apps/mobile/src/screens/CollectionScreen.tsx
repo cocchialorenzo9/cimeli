@@ -6,13 +6,14 @@ import { listCollection, listHistory, type CollectionRow, type HistoryRow } from
 import type { Lang } from '../db/schema';
 import type { Db } from '../db/types';
 import { cardImageUri } from '../ui/images';
+import { BindersTab } from './BindersTab';
 import { Segmented } from '../ui/Segmented';
 import { colors } from '../ui/theme';
 import { font } from '../ui/typography';
 
-type Tab = 'cards' | 'history';
+type Tab = 'cards' | 'binders' | 'history';
 
-export function CollectionScreen({ db, onOpenCard, refreshKey = 0 }: { db: Db; onOpenCard: (cardId: string, lang: Lang) => void; refreshKey?: number }) {
+export function CollectionScreen({ db, onOpenCard, onOpenBinder, refreshKey = 0 }: { db: Db; onOpenCard: (cardId: string, lang: Lang) => void; onOpenBinder?: (binderId: number) => void; refreshKey?: number }) {
   const { t, i18n } = useTranslation();
   const [tab, setTab] = useState<Tab>('cards');
   const [cards, setCards] = useState<CollectionRow[] | null>(null);
@@ -31,7 +32,7 @@ export function CollectionScreen({ db, onOpenCard, refreshKey = 0 }: { db: Db; o
   return (
     <View style={styles.root}>
       <View style={styles.pad}>
-        <Segmented options={[{ value: 'cards', label: t('collection.cards') }, { value: 'history', label: t('collection.history') }]} value={tab} onChange={setTab} />
+        <Segmented options={[{ value: 'cards', label: t('collection.cards') }, { value: 'binders', label: t('binder.segment') }, { value: 'history', label: t('collection.history') }]} value={tab} onChange={setTab} />
       </View>
       {tab === 'cards' ? (
         <FlatList
@@ -43,6 +44,8 @@ export function CollectionScreen({ db, onOpenCard, refreshKey = 0 }: { db: Db; o
             <Line name={item.name} sub={`${item.setId} · ${item.localId} · ${item.lang.toUpperCase()}`} image={item.imageUrl} right={`×${item.quantity}`} onPress={() => onOpenCard(item.cardId, item.lang)} />
           )}
         />
+      ) : tab === 'binders' ? (
+        <BindersTab db={db} refreshKey={refreshKey} onOpenBinder={(id) => onOpenBinder?.(id)} />
       ) : (
         <FlatList
           data={history ?? []}

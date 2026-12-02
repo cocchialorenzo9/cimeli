@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getCardDetail, readCard, type CardDetail, type PriceLine } from '../catalog/detail';
 import { getSetName } from '../catalog/sets';
 import { tcgdexFetch, type FetchJson } from '../catalog/tcgdex';
+import { bindersJoining, type Binder } from '../dex/binders';
 import { copiesOf, removeOne, type OwnedCopy } from '../dex/dex';
 import type { Lang } from '../db/schema';
 import type { Db } from '../db/types';
@@ -24,23 +25,25 @@ const asMatch = (c: CardDetail): Match => ({
   displayLang: c.lang, enOnly: false, language: c.lang, variant: 'normal',
 });
 
-export function CardPageScreen({ db, cardId, lang, fetchJson = tcgdexFetch, refreshKey = 0 }: { db: Db; cardId: string; lang: Lang; fetchJson?: FetchJson; refreshKey?: number }) {
+export function CardPageScreen({ db, cardId, lang, fetchJson = tcgdexFetch, refreshKey = 0, onOpenBinder }: { db: Db; cardId: string; lang: Lang; fetchJson?: FetchJson; refreshKey?: number; onOpenBinder?: (binderId: number) => void }) {
   const { t, i18n } = useTranslation();
   const [card, setCard] = useState<CardDetail | null | undefined>(undefined);
   const [setName, setSetName] = useState<string | null>(null);
   const [copies, setCopies] = useState<OwnedCopy[]>([]);
   const [adding, setAdding] = useState(false);
   const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [binders, setBinders] = useState<Binder[] | null>(null);
 
   const reloadCopies = useCallback(() => copiesOf(db, cardId).then(setCopies), [db, cardId]);
 
   useEffect(() => {
     let live = true;
     (async () => {
-      const [cached, mine] = await Promise.all([readCard(db, cardId, lang), copiesOf(db, cardId)]);
+      const [cached, mine, joined] = await Promise.all([readCard(db, cardId, lang), copiesOf(db, cardId), bindersJoining(db, cardId)]);
       if (!live) return;
       setCard(cached);
       setCopies(mine);
+      setBinders(joined);
       if (cached) getSetName(db, cached.setId, lang).then((n) => live && setSetName(n));
       const fresh = await getCardDetail(db, cardId, lang, fetchJson); // background refresh; the cached card is already on screen
       if (live && fresh) setCard(fresh);
@@ -91,6 +94,21 @@ export function CardPageScreen({ db, cardId, lang, fetchJson = tcgdexFetch, refr
         <Pressable accessibilityRole="button" style={[styles.addBtn, copies.length > 0 && styles.addBtnQuiet]} onPress={() => setAdding(true)}>
           <Text style={[styles.addText, copies.length > 0 && styles.addTextQuiet]}>{t('card.add')}</Text>
         </Pressable>
+
+        {binders && (
+          <>
+            <Text style={styles.section}>{t('binder.inBinders')}</Text>
+            {binders.length === 0 ? <Text style={styles.muted}>{t('binder.notInBinder')}</Text> : (
+              <View style={styles.chips}>
+                {binders.map((b) => (
+                  <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={t('binder.openAt', { name: b.name })} onPress={() => onOpenBinder?.(b.id)} style={styles.binderChip}>
+                    <Text style={styles.binderChipText}>{b.name}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+          </>
+        )}
 
         <View style={styles.details}>
           <Row label={t('card.set')} value={setName ? `${setName} · ${card.setId}` : card.setId} />
@@ -159,4 +177,6 @@ const styles = StyleSheet.create({
   addText: { color: colors.bg, fontSize: 16, fontFamily: font.bold },
   addTextQuiet: { color: colors.text },
   muted: { color: colors.muted, fontFamily: font.regular, fontSize: 15 },
+  binderChip: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 18, backgroundColor: colors.panel },
+  binderChipText: { color: colors.text, fontFamily: font.medium, fontSize: 15 },
 });

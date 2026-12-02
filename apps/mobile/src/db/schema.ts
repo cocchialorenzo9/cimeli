@@ -31,6 +31,15 @@ CREATE TABLE IF NOT EXISTS ScanEvent (
   id INTEGER PRIMARY KEY AUTOINCREMENT, cardId TEXT, candidatesJson TEXT NOT NULL, language TEXT,
   photoUri TEXT, takenAt INTEGER NOT NULL, addedToDex INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS Binder (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('set','picks')),
+  setId TEXT, lang TEXT, createdAt INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS BinderSlot (
+  binderId INTEGER NOT NULL, position INTEGER NOT NULL, cardId TEXT NOT NULL,
+  UNIQUE (binderId, position), UNIQUE (binderId, cardId)
+);
+CREATE INDEX IF NOT EXISTS BinderSlot_card ON BinderSlot (cardId);
 CREATE TABLE IF NOT EXISTS Meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 

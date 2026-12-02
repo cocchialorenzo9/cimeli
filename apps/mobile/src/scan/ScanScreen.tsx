@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
 import type { Lang } from '../db/schema';
 import type { Db } from '../db/types';
+import { bindersJoining, type Binder } from '../dex/binders';
 import { detectPrintedLang } from '../recognition/lang';
 import { useOcrOutput, type OcrFrame } from '../recognition/OcrRecognizer';
 import { readFrame, type SetInfo } from '../recognition/resolve';
@@ -12,6 +13,7 @@ import { guideRect, linesInside, roiOf, viewToImage, type OcrLine, type Size } f
 import { createStabilizer } from '../recognition/stabilizer';
 import { colors } from '../ui/theme';
 import { ConfirmSheet } from './ConfirmSheet';
+import { JoinedToast } from './JoinedToast';
 import { identifyStable, loadSetInfos } from './pipeline';
 import { font } from '../ui/typography';
 
@@ -19,7 +21,7 @@ import { font } from '../ui/typography';
  * Camera + OCR -> vote on the printed code -> identify in the local catalogue -> "Is this:" sheet.
  * While the sheet is open OCR is paused, so the result cannot change under the user's thumb.
  */
-export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boolean; onOpenCard: (card: Match) => void }) {
+export function ScanScreen({ db, focused, onOpenCard, onOpenBinder }: { db: Db; focused: boolean; onOpenCard: (card: Match) => void; onOpenBinder?: (binder: Binder, cardId: string, filled: boolean) => void }) {
   const { t } = useTranslation();
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
   const device = useCameraDevice('back');
@@ -30,8 +32,9 @@ export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boole
   const [strip, setStrip] = useState<OcrLine[]>([]);
   const [imageSize, setImageSize] = useState<Size | null>(null);
   const [debugText, setDebugText] = useState('');
-  const [added, setAdded] = useState<string | null>(null);
-  useEffect(() => { if (!added) return; const id = setTimeout(() => setAdded(null), 2200); return () => clearTimeout(id); }, [added]);
+  const [added, setAdded] = useState<{ name: string; cardId: string; wasOwned: boolean; binders: Binder[] } | null>(null);
+  // a toast that names binders stays a little longer: it can be tapped
+  useEffect(() => { if (!added) return; const id = setTimeout(() => setAdded(null), added.binders.length > 0 ? 4000 : 2200); return () => clearTimeout(id); }, [added]);
 
   const stab = useRef(createStabilizer());
   const paused = useRef(false);
@@ -103,7 +106,8 @@ export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boole
       )}
       {!result && (
         <View style={styles.hintBar}>
-          {added && <Text accessibilityLiveRegion="polite" style={styles.added} numberOfLines={1}>{t('scan.added', { name: added })}</Text>}
+          {added && <Text accessibilityLiveRegion="polite" style={styles.added} numberOfLines={1}>{t('scan.added', { name: added.name })}</Text>}
+          {added && <JoinedToast binders={added.binders} wasOwned={added.wasOwned} onOpen={(b) => { setAdded(null); onOpenBinder?.(b, added.cardId, !added.wasOwned); }} />}
           <Pressable onLongPress={() => setDebugOn((d) => !d)} delayLongPress={800}><Text style={styles.hint}>{t('scan.hint')}</Text></Pressable>
           {debugOn && <Text style={styles.raw}>{strip.map((l) => l.text).join('\n') || '–'}{'\n'}{debugText}</Text>}
           <Pressable accessibilityRole="button" hitSlop={8} onPress={openSearch}><Text style={styles.searchLink}>{t('scan.search')}</Text></Pressable>
@@ -116,7 +120,13 @@ export function ScanScreen({ db, focused, onOpenCard }: { db: Db; focused: boole
           identification={result}
           manual={manual}
           onClose={reset}
-          onAdded={(scanNext, card) => { reset(); if (scanNext) setAdded(card.name); else onOpenCard(card); }}
+          onAdded={(scanNext, card, info) => {
+            reset();
+            if (!scanNext) { onOpenCard(card); return; }
+            // never waits for anything slow: binders come from the local catalogue, and the toast shows at once either way
+            setAdded({ name: card.name, cardId: card.cardId, wasOwned: info.wasOwned, binders: [] });
+            bindersJoining(db, card.cardId).then((binders) => setAdded((cur) => (cur && cur.cardId === card.cardId ? { ...cur, binders } : cur))).catch(() => {});
+          }}
         />
       )}
     </View>

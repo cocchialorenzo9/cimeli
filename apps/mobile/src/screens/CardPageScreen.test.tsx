@@ -1,6 +1,7 @@
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import i18next from 'i18next';
 import '../i18n';
+import { addPick, createPicksBinder } from '../dex/binders';
 import { addCopy } from '../dex/dex';
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
@@ -91,4 +92,21 @@ it('follows the UI language', async () => {
 it('says so for a card that is not in the catalogue', async () => {
   await render(<CardPageScreen db={db} cardId="zzz-1" lang="ja" fetchJson={detail(1)} />);
   expect(await screen.findByText('Card not found.')).toBeTruthy();
+});
+
+describe('In binders', () => {
+  it('says so when the card is in no binder', async () => {
+    await show(detail(0.04));
+    expect(await screen.findByText('Not in any binder')).toBeTruthy();
+  });
+
+  it('lists the binders holding the card and opens one', async () => {
+    const id = await createPicksBinder(db, 'Pikachus');
+    await addPick(db, id, 'SV8-031');
+    const onOpenBinder = jest.fn();
+    const user = userEvent.setup();
+    await render(<CardPageScreen db={db} cardId="SV8-031" lang="ja" fetchJson={detail(0.04)} onOpenBinder={onOpenBinder} />);
+    await user.press(await screen.findByLabelText('Open Pikachus'));
+    expect(onOpenBinder).toHaveBeenCalledWith(id);
+  });
 });
