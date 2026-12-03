@@ -122,6 +122,13 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
               <Text style={[styles.progress, complete && styles.complete]} accessibilityLiveRegion="polite">
                 {complete ? t('binder.complete', { total }) : t('binder.progress', { owned, total })}
               </Text>
+              {/* the one-time hint explains the page, so it sits above it */}
+              {hint && (
+                <Pressable accessibilityRole="button" accessibilityLabel={`${t('binder.hint')} ${t('binder.hintOk')}`} onPress={dismissHint} style={styles.hint}>
+                  <Text style={styles.hintText}>{t('binder.hint')}</Text>
+                  <Text style={styles.hintOk}>{t('binder.hintOk')}</Text>
+                </Pressable>
+              )}
               {total === 0 ? (
                 <View style={styles.message}>
                   <Text style={styles.messageText}>{t('binder.emptyPicks')}</Text>
@@ -176,12 +183,6 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
                   </Pressable>
                 )}
               </View>
-              {hint && (
-                <Pressable accessibilityRole="button" accessibilityLabel={`${t('binder.hint')} ${t('binder.hintOk')}`} onPress={dismissHint} style={styles.hint}>
-                  <Text style={styles.hintText}>{t('binder.hint')}</Text>
-                  <Text style={styles.hintOk}>{t('binder.hintOk')}</Text>
-                </Pressable>
-              )}
             </View>
           )}
         </View>
@@ -227,7 +228,7 @@ const styles = StyleSheet.create({
   arrowText: { color: colors.text, fontSize: 26, fontFamily: font.semibold, marginTop: -3 },
   message: { backgroundColor: colors.panel, borderRadius: 12, padding: 16, gap: 12, marginTop: 8 },
   messageText: { color: colors.text, fontFamily: font.regular, fontSize: 16, lineHeight: 22 },
-  hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44, marginTop: 12, backgroundColor: colors.panel, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
+  hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44, marginTop: 8, marginBottom: 8, backgroundColor: colors.panel, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
   hintText: { color: colors.muted, fontFamily: font.regular, fontSize: 14, flex: 1 },
   hintOk: { color: colors.text, fontFamily: font.semibold, fontSize: 14 },
 });
