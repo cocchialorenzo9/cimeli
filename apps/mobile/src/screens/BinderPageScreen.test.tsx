@@ -92,18 +92,6 @@ describe('BinderPageScreen: set binder', () => {
     await user.press(screen.getByText('Open Settings'));
     expect(onOpenSettings).toHaveBeenCalled();
   });
-
-  it('shows the one-time hint once, and remembers it was dismissed', async () => {
-    const id = await createSetBinder(db, { name: 'Scarlet', setId: 'sv01', lang: 'en' });
-    const user = userEvent.setup();
-    const first = await render(<BinderPageScreen {...props(id)} />);
-    await user.press(await screen.findByText('Got it'));
-    expect(screen.queryByText('Dimmed pockets are cards you do not have yet.')).toBeNull();
-    await first.unmount();
-    await render(<BinderPageScreen {...props(id)} />);
-    await screen.findByText('0 of 12');
-    expect(screen.queryByText('Dimmed pockets are cards you do not have yet.')).toBeNull();
-  });
 });
 
 describe('BinderPageScreen: a binder that no longer exists', () => {

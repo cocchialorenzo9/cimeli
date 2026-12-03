@@ -1093,7 +1093,7 @@ Page 12 of 23 . #100 to #108 . 5 of 9   <- caption row
 [<]                       [>]      <- 44pt buttons, swipe also flips
 ```
 - DD13 header actions: a 44pt overflow "..." button top right opens a bottom sheet: Rename, Delete for every binder; Add cards and Arrange for picked binders only. Language and set code stay in the meta line ("Japanese . SV2a", "EN only" tag when the set falls back). Auto-decided: recommended A (overflow sheet) over inline icons (clutter) and a long-press (undiscoverable).
-- DD14 page caption: one row under the page, "Page 12 of 23 . #100 to #108 . 5 of 9"; the permanent legend line is dropped; a one-line hint "Dimmed pockets are cards you do not have yet" shows the first time a binder opens and is remembered in `Meta`. Auto-decided: recommended A (caption plus one-time hint).
+- DD14 page caption: one row under the page, "Page 12 of 23 . #100 to #108 . 5 of 9"; the permanent legend line is dropped; a one-line hint "Dimmed pockets are cards you do not have yet" shows the first time a binder opens and is remembered in `Meta`. Auto-decided: recommended A (caption plus one-time hint). **Changed 2026-12-03: the one-time hint is removed** (it shifted the whole layout when dismissed); the dimmed pockets, their numbers and the "x of y" line explain the page on their own.
 
 ## Pass 2: Interaction states (4/10 -> 8/10)
 ```

@@ -43,7 +43,6 @@ export const en = {
     caption: 'Page {{page}} of {{pages}} · #{{from}} to #{{to}} · {{owned}} of {{count}}', captionEmpty: 'Page 1 of 1',
     captionPicks: 'Page {{page}} of {{pages}} · {{owned}} of {{count}}', captionPage: 'Page {{page}} of {{pages}}', bubble: 'Page {{page}} · #{{number}}',
     prev: 'Previous page', next: 'Next page', handle: 'Binder page', handleValue: 'Page {{page}} of {{pages}}',
-    hint: 'Dimmed pockets are cards you do not have yet.', hintOk: 'Got it',
     pocketOwned: '{{name}}, number {{number}}, owned', pocketMissing: '{{name}}, number {{number}}, missing',
     pocketEmpty: 'Empty pocket', pocketEmptyAdd: 'Empty pocket. Add cards',
     emptyPicks: 'No cards yet. Add the cards you want in this binder.',

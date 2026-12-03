@@ -45,7 +45,6 @@ export const it: typeof en = {
     caption: 'Pagina {{page}} di {{pages}} · da n. {{from}} a n. {{to}} · {{owned}} di {{count}}', captionEmpty: 'Pagina 1 di 1',
     captionPicks: 'Pagina {{page}} di {{pages}} · {{owned}} di {{count}}', captionPage: 'Pagina {{page}} di {{pages}}', bubble: 'Pagina {{page}} · n. {{number}}',
     prev: 'Pagina precedente', next: 'Pagina successiva', handle: 'Pagina del raccoglitore', handleValue: 'Pagina {{page}} di {{pages}}',
-    hint: 'Le tasche in ombra sono carte che non hai ancora.', hintOk: 'Ho capito',
     pocketOwned: '{{name}}, numero {{number}}, posseduta', pocketMissing: '{{name}}, numero {{number}}, mancante',
     pocketEmpty: 'Tasca vuota', pocketEmptyAdd: 'Tasca vuota. Aggiungi carte',
     emptyPicks: 'Ancora nessuna carta. Aggiungi le carte che vuoi in questo raccoglitore.',

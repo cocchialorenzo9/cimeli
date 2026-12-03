@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Dimensions, FlatList, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { getMeta, setMeta } from '../db/meta';
 import type { Lang } from '../db/schema';
 import type { Db } from '../db/types';
 import { binderPage, deleteBinder, getBinder, pageCount, pageOf, PAGE_SIZE, renameBinder, type BinderPage, type Pocket } from '../dex/binders';
@@ -12,7 +11,6 @@ import { colors } from '../ui/theme';
 import { font } from '../ui/typography';
 import { ArrangeSheet, CardPickerSheet, NameSheet } from './BinderSheets';
 
-export const BINDER_HINT_KEY = 'binderHintSeen';
 const MAX_PAGE_WIDTH = 420;
 
 type Dialog = 'rename' | 'delete' | 'add' | 'arrange' | null;
@@ -43,7 +41,6 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
   const [page, setPage] = useState(0);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const [hint, setHint] = useState(false);
   const [width, setWidth] = useState(Math.min(MAX_PAGE_WIDTH, Dimensions.get('window').width) - 24);
   const list = useRef<FlatList<number>>(null);
   const started = useRef(false);
@@ -68,7 +65,6 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
       started.current = true;
       const at = first && initialCardId ? d.pockets.findIndex((x) => x.cardId === initialCardId) : -1;
       setPage((p) => (at >= 0 ? pageOf(at) : Math.min(p, pageCount(d.total) - 1)));
-      if (d.total > 0 && !(await getMeta(db, BINDER_HINT_KEY))) setHint(true);
     })();
     return () => { live = false; };
   }, [db, binderId, uiLang, refreshKey, version, initialCardId]);
@@ -89,7 +85,6 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
   const complete = total > 0 && owned === total;
   const langName = binder.lang ? t(`settings.langName.${binder.lang}`) : '';
 
-  const dismissHint = () => { setHint(false); setMeta(db, BINDER_HINT_KEY, '1').catch(() => {}); };
   const close = () => setDialog(null);
 
   let caption = t('binder.captionEmpty');
@@ -122,13 +117,6 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
               <Text style={[styles.progress, complete && styles.complete]} accessibilityLiveRegion="polite">
                 {complete ? t('binder.complete', { total }) : t('binder.progress', { owned, total })}
               </Text>
-              {/* the one-time hint explains the page, so it sits above it */}
-              {hint && (
-                <Pressable accessibilityRole="button" accessibilityLabel={`${t('binder.hint')} ${t('binder.hintOk')}`} onPress={dismissHint} style={styles.hint}>
-                  <Text style={styles.hintText}>{t('binder.hint')}</Text>
-                  <Text style={styles.hintOk}>{t('binder.hintOk')}</Text>
-                </Pressable>
-              )}
               {total === 0 ? (
                 <View style={styles.message}>
                   <Text style={styles.messageText}>{t('binder.emptyPicks')}</Text>
@@ -228,7 +216,4 @@ const styles = StyleSheet.create({
   arrowText: { color: colors.text, fontSize: 26, fontFamily: font.semibold, marginTop: -3 },
   message: { backgroundColor: colors.panel, borderRadius: 12, padding: 16, gap: 12, marginTop: 8 },
   messageText: { color: colors.text, fontFamily: font.regular, fontSize: 16, lineHeight: 22 },
-  hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44, marginTop: 8, marginBottom: 8, backgroundColor: colors.panel, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
-  hintText: { color: colors.muted, fontFamily: font.regular, fontSize: 14, flex: 1 },
-  hintOk: { color: colors.text, fontFamily: font.semibold, fontSize: 14 },
 });
