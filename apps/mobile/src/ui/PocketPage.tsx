@@ -88,7 +88,8 @@ function PocketTile({ pocket: p, w, h, onOpen, fill }: { pocket: Pocket; w: numb
           </View>
         </FadeIn>
       )}
-      {!p.owned && <View style={styles.number} pointerEvents="none"><Text style={styles.numberText}>{p.localId}</Text></View>}
+      {/* the pill carries the number once the art is up; before that (or offline) the tile's own number is the only one */}
+      {!p.owned && loaded && <View style={styles.number} pointerEvents="none"><Text style={styles.numberText}>{p.localId}</Text></View>}
     </Pressable>
   );
 }
