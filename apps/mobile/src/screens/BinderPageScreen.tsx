@@ -103,7 +103,9 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={styles.content} onLayout={(e: LayoutChangeEvent) => setWidth(Math.min(MAX_PAGE_WIDTH, e.nativeEvent.layout.width) - 24)}>
-        <View style={{ width: width }}>
+        {/* the page sits at the top and the caption and page bar are pushed to the bottom of the screen; when the content is taller than the screen it simply scrolls */}
+        <View style={{ width: width, flexGrow: 1, justifyContent: 'space-between' }}>
+          <View>
           {binder.kind === 'set' && (
             <View style={styles.metaRow}>
               <Text style={styles.meta}>{t('binder.meta', { lang: langName, id: binder.setId })}</Text>
@@ -145,6 +147,11 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
                   )}
                 />
               )}
+            </>
+          )}
+          </View>
+          {data.status !== 'setMissing' && (
+            <View>
               <Text style={styles.caption} accessibilityLiveRegion="polite">{caption}</Text>
               {/* the page bar sits below the page, between the arrows: in thumb reach, and away from iOS's swipe-back edge */}
               <View style={styles.pager}>
@@ -175,7 +182,7 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
                   <Text style={styles.hintOk}>{t('binder.hintOk')}</Text>
                 </Pressable>
               )}
-            </>
+            </View>
           )}
         </View>
       </ScrollView>
@@ -206,7 +213,7 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menu
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 12, paddingBottom: 40, alignItems: 'center' },
+  content: { padding: 12, paddingBottom: 40, alignItems: 'center', flexGrow: 1 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   meta: { color: colors.muted, fontFamily: font.regular, fontSize: 14 },
   tag: { color: colors.muted, borderColor: colors.track, borderWidth: 1, fontSize: 11, fontFamily: font.bold, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4, overflow: 'hidden' },
