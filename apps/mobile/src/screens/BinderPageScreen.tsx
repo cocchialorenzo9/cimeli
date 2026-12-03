@@ -22,15 +22,13 @@ type Dialog = 'rename' | 'delete' | 'add' | 'arrange' | null;
  * a caption row and prev / next buttons. The same screen serves set binders and picked binders.
  * The header's overflow button is owned by the route; it passes `menuOpen` and `onCloseMenu`.
  */
-export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, onHandleDrag, menuOpen, onCloseMenu, onDeleted, onRenamed, onOpenCard, onOpenSettings, refreshKey = 0 }: {
+export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, menuOpen, onCloseMenu, onDeleted, onRenamed, onOpenCard, onOpenSettings, refreshKey = 0 }: {
   db: Db;
   binderId: number;
   /** open at the page holding this card (from the scan toast) */
   initialCardId?: string;
   /** the card that was just added: its pocket fills with a short fade */
   fillCardId?: string;
-  /** the page handle is being dragged: the route disables swipe-back meanwhile */
-  onHandleDrag?: (dragging: boolean) => void;
   menuOpen: boolean;
   onCloseMenu: () => void;
   onDeleted: () => void;
@@ -122,15 +120,6 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, onHa
               <Text style={[styles.progress, complete && styles.complete]} accessibilityLiveRegion="polite">
                 {complete ? t('binder.complete', { total }) : t('binder.progress', { owned, total })}
               </Text>
-              <ProgressHandle
-                pages={pages}
-                page={page}
-                ratio={total ? owned / total : 0}
-                onJump={goTo}
-                onDragging={onHandleDrag}
-                bubble={(p) => (binder.kind === 'picks' ? t('binder.captionPage', { page: p + 1, pages }) : t('binder.bubble', { page: p + 1, number: rangeOf(p)?.from ?? '' }))}
-                labels={{ name: t('binder.handle'), value: t('binder.handleValue', { page: page + 1, pages }) }}
-              />
               {total === 0 ? (
                 <View style={styles.message}>
                   <Text style={styles.messageText}>{t('binder.emptyPicks')}</Text>
@@ -157,16 +146,29 @@ export function BinderPageScreen({ db, binderId, initialCardId, fillCardId, onHa
                 />
               )}
               <Text style={styles.caption} accessibilityLiveRegion="polite">{caption}</Text>
-              {pages > 1 && (
-                <View style={styles.pager}>
+              {/* the page bar sits below the page, between the arrows: in thumb reach, and away from iOS's swipe-back edge */}
+              <View style={styles.pager}>
+                {pages > 1 && (
                   <Pressable accessibilityRole="button" accessibilityLabel={t('binder.prev')} accessibilityState={{ disabled: page === 0 }} disabled={page === 0} onPress={() => goTo(page - 1)} style={[styles.arrow, page === 0 && styles.arrowOff]}>
                     <Text style={styles.arrowText}>‹</Text>
                   </Pressable>
+                )}
+                <View style={styles.barSlot}>
+                  <ProgressHandle
+                    pages={pages}
+                    page={page}
+                    ratio={total ? owned / total : 0}
+                    onJump={goTo}
+                    bubble={(p) => (binder.kind === 'picks' ? t('binder.captionPage', { page: p + 1, pages }) : t('binder.bubble', { page: p + 1, number: rangeOf(p)?.from ?? '' }))}
+                    labels={{ name: t('binder.handle'), value: t('binder.handleValue', { page: page + 1, pages }) }}
+                  />
+                </View>
+                {pages > 1 && (
                   <Pressable accessibilityRole="button" accessibilityLabel={t('binder.next')} accessibilityState={{ disabled: page === pages - 1 }} disabled={page === pages - 1} onPress={() => goTo(page + 1)} style={[styles.arrow, page === pages - 1 && styles.arrowOff]}>
                     <Text style={styles.arrowText}>›</Text>
                   </Pressable>
-                </View>
-              )}
+                )}
+              </View>
               {hint && (
                 <Pressable accessibilityRole="button" accessibilityLabel={`${t('binder.hint')} ${t('binder.hintOk')}`} onPress={dismissHint} style={styles.hint}>
                   <Text style={styles.hintText}>{t('binder.hint')}</Text>
@@ -211,7 +213,8 @@ const styles = StyleSheet.create({
   progress: { color: colors.text, fontFamily: font.semibold, fontSize: 16, fontVariant: ['tabular-nums'] },
   complete: { color: colors.good },
   caption: { color: colors.muted, fontFamily: font.regular, fontSize: 13, textAlign: 'center', marginTop: 10, fontVariant: ['tabular-nums'] },
-  pager: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
+  pager: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
+  barSlot: { flex: 1 },
   arrow: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center' },
   arrowOff: { opacity: 0.35 },
   arrowText: { color: colors.text, fontSize: 26, fontFamily: font.semibold, marginTop: -3 },

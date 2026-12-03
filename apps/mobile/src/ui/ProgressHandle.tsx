@@ -19,22 +19,20 @@ export function pageAt(x: number, width: number, pages: number): number {
  * Dragging the handle jumps through the pages; a bubble names the page under the finger.
  * For screen readers the handle is an adjustable control (increment / decrement move one page).
  */
-export function ProgressHandle({ pages, page, ratio, onJump, onDragging, bubble, labels }: {
+export function ProgressHandle({ pages, page, ratio, onJump, bubble, labels }: {
   pages: number;
   page: number;
   /** owned share, used for the fill only when there is a single page (no handle) */
   ratio: number;
   onJump: (page: number) => void;
-  /** true while the handle is held: the screen turns off iOS swipe-back so a drag to the right does not leave the binder */
-  onDragging?: (dragging: boolean) => void;
   /** text of the bubble while dragging, for a page index */
   bubble: (page: number) => string;
   labels: { name: string; value: string };
 }) {
   const [width, setWidth] = useState(0);
   const [drag, setDrag] = useState<number | null>(null);
-  const live = useRef({ page, pages, width, onJump, onDragging });
-  live.current = { page, pages, width, onJump, onDragging };
+  const live = useRef({ page, pages, width, onJump });
+  live.current = { page, pages, width, onJump };
   const startX = useRef(0);
 
   const centre = (p: number, w: number) => HANDLE / 2 + (pages > 1 ? (p / (pages - 1)) * Math.max(0, w - HANDLE) : 0);
@@ -48,7 +46,6 @@ export function ProgressHandle({ pages, page, ratio, onJump, onDragging, bubble,
         const l = live.current;
         startX.current = HANDLE / 2 + (l.pages > 1 ? (l.page / (l.pages - 1)) * Math.max(0, l.width - HANDLE) : 0);
         setDrag(l.page);
-        l.onDragging?.(true);
       },
       onPanResponderMove: (_e, g) => {
         const l = live.current;
@@ -56,8 +53,8 @@ export function ProgressHandle({ pages, page, ratio, onJump, onDragging, bubble,
         setDrag(next);
         if (next !== l.page) l.onJump(next);
       },
-      onPanResponderRelease: () => { setDrag(null); live.current.onDragging?.(false); },
-      onPanResponderTerminate: () => { setDrag(null); live.current.onDragging?.(false); },
+      onPanResponderRelease: () => setDrag(null),
+      onPanResponderTerminate: () => setDrag(null),
     }),
   ).current;
 
@@ -100,8 +97,7 @@ export function ProgressHandle({ pages, page, ratio, onJump, onDragging, bubble,
 }
 
 const styles = StyleSheet.create({
-  // inset from the screen edge: a handle on the first page would otherwise sit inside iOS's swipe-back zone and a drag would leave the binder
-  wrap: { height: HANDLE, justifyContent: 'center', marginHorizontal: 12 },
+  wrap: { height: HANDLE, justifyContent: 'center' },
   rail: { height: 4, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden' },
   fill: { height: 4, borderRadius: 2, backgroundColor: colors.gold },
   handle: { position: 'absolute', top: 0, width: HANDLE, height: HANDLE, borderRadius: HANDLE / 2, backgroundColor: colors.text, borderWidth: 2, borderColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
