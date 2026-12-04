@@ -1,5 +1,5 @@
-import type { Lang } from '../db/schema';
-import type { Db } from '../db/types';
+import type { Lang } from '../../db/schema';
+import type { Db } from '../../db/types';
 import { listedVariants, prefillVariant, type Variant } from './variants';
 
 /** What the OCR read from the printed code line ("SVI IT 001/198"). */

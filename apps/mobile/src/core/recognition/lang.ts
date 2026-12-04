@@ -1,4 +1,4 @@
-import type { Lang } from '../db/schema';
+import type { Lang } from '../../db/schema';
 
 const PRINTED: Record<string, Lang> = { JA: 'ja', JP: 'ja', IT: 'it', EN: 'en' };
 

@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutChangeEvent, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { LayoutChangeEvent, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
 import type { Lang } from '../db/schema';
 import type { Db } from '../db/types';
 import { bindersJoining, type Binder } from '../dex/binders';
-import { detectPrintedLang } from '../recognition/lang';
-import { useOcrOutput, type OcrFrame } from '../recognition/OcrRecognizer';
-import { readFrame, type SetInfo } from '../recognition/resolve';
-import type { Identification, Match } from '../recognition/resolver';
-import { guideRect, linesInside, roiOf, viewToImage, type OcrLine, type Size } from '../recognition/roi';
-import { createStabilizer } from '../recognition/stabilizer';
+import { detectPrintedLang } from '../core/recognition/lang';
+import { useCardCamera } from '../core/ports/CardCameraProvider';
+import type { TextFrame } from '../core/ports/CardCamera';
+import { readFrame, type SetInfo } from '../core/recognition/resolve';
+import type { Identification, Match } from '../core/recognition/resolver';
+import { guideRect, linesInside, roiOf, viewToImage, type OcrLine, type Size } from '../core/recognition/roi';
+import { createStabilizer } from '../core/recognition/stabilizer';
 import { colors } from '../ui/theme';
 import { ConfirmSheet } from './ConfirmSheet';
 import { JoinedToast } from './JoinedToast';
@@ -23,8 +23,6 @@ import { font } from '../ui/typography';
  */
 export function ScanScreen({ db, focused, onOpenCard, onOpenBinder }: { db: Db; focused: boolean; onOpenCard: (card: Match) => void; onOpenBinder?: (binder: Binder, cardId: string, filled: boolean) => void }) {
   const { t } = useTranslation();
-  const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
-  const device = useCameraDevice('back');
   const [view, setView] = useState<Size>({ w: 1, h: 1 });
   const [result, setResult] = useState<Identification | null>(null);
   const [manual, setManual] = useState(false);
@@ -47,7 +45,6 @@ export function ScanScreen({ db, focused, onOpenCard, onOpenBinder }: { db: Db; 
   debugRef.current = debugOn;
 
   useEffect(() => { loadSetInfos(db).then((s) => { sets.current = s; }); }, [db]);
-  useEffect(() => { if (!hasPermission) requestPermission(); }, [hasPermission]);
 
   const reset = () => {
     stab.current = createStabilizer();
@@ -73,7 +70,7 @@ export function ScanScreen({ db, focused, onOpenCard, onOpenBinder }: { db: Db; 
     identifyStable(db, stable, printedLang.current).then((r) => (paused.current ? setResult(r) : undefined)).catch(() => { paused.current = false; });
   };
 
-  const { output } = useOcrOutput((f: OcrFrame) => {
+  const camera = useCardCamera({ active: focused, onFrame: (f: TextFrame) => {
     onText(f.text);
     if (!debugRef.current) return;
     const img = f.image;
@@ -81,25 +78,27 @@ export function ScanScreen({ db, focused, onOpenCard, onOpenBinder }: { db: Db; 
     if (!img) return;
     setImageSize(img);
     setStrip(linesInside(f.lines, roiOf(viewToImage(viewRef.current, img).toImage(guideRect(viewRef.current))), 6));
-  }, (e) => setDebugText('OCR error: ' + e.message));
+  }, onError: (e) => setDebugText('OCR error: ' + e.message) });
+  useEffect(() => { if (camera.status === 'permission-needed') camera.requestPermission(); }, [camera.status]);
 
   const guide = useMemo(() => guideRect(view), [view]);
   const toView = useMemo(() => (imageSize ? viewToImage(view, imageSize).toView : null), [view, imageSize]);
   const onLayout = (e: LayoutChangeEvent) => setView({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
-  const canScan = hasPermission && device != null;
+  const canScan = camera.status === 'ready';
+  const needsPermission = camera.status === 'permission-needed' || camera.status === 'permission-blocked';
 
   return (
     <View style={styles.root} onLayout={onLayout}>
-      {canScan && <Camera style={StyleSheet.absoluteFill} isActive={focused} device={device} outputs={[output]} />}
+      {camera.preview}
       {canScan && <View pointerEvents="none" style={[styles.guide, rect(guide)]} />}
       {canScan && debugOn && toView && strip.map((l, i) => <View key={i} pointerEvents="none" style={[styles.line, rect(toView(l.box))]} />)}
       {!canScan && (
         <View style={styles.center}>
-          <Text style={styles.msg}>{!hasPermission ? t('scan.cameraPermission') : t('scan.noCamera')}</Text>
-          {!hasPermission && <Text style={styles.why}>{t('scan.cameraWhy')}</Text>}
-          {!hasPermission && (
-            <Pressable accessibilityRole="button" style={styles.allow} onPress={() => (canRequestPermission ? requestPermission() : Linking.openSettings())}>
-              <Text style={styles.allowText}>{canRequestPermission ? t('scan.allowCamera') : t('scan.openSettings')}</Text>
+          <Text style={styles.msg}>{needsPermission ? t('scan.cameraPermission') : t('scan.noCamera')}</Text>
+          {needsPermission && <Text style={styles.why}>{t('scan.cameraWhy')}</Text>}
+          {needsPermission && (
+            <Pressable accessibilityRole="button" style={styles.allow} onPress={() => (camera.status === 'permission-needed' ? camera.requestPermission() : camera.openSettings())}>
+              <Text style={styles.allowText}>{camera.status === 'permission-needed' ? t('scan.allowCamera') : t('scan.openSettings')}</Text>
             </Pressable>
           )}
         </View>

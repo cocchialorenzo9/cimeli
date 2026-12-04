@@ -4,7 +4,7 @@ import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
 import type { Db } from '../db/types';
 import type { FetchJson } from '../catalog/tcgdex';
-import type { Identification, Match } from '../recognition/resolver';
+import type { Identification, Match } from '../core/recognition/resolver';
 import { ConfirmSheet } from './ConfirmSheet';
 
 let db: Db;

@@ -14,6 +14,11 @@
       }
     },
     "android": {
+      "package": "com.cocchialorenzo.cimeli",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -31,7 +36,8 @@
       "expo-image",
       "expo-localization",
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      "./plugins/withReleaseSigning"
     ],
     "scheme": "cimeli"
   }

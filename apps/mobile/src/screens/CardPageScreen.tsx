@@ -10,7 +10,7 @@ import { bindersJoining, type Binder } from '../dex/binders';
 import { copiesOf, removeOne, type OwnedCopy } from '../dex/dex';
 import type { Lang } from '../db/schema';
 import type { Db } from '../db/types';
-import type { Match } from '../recognition/resolver';
+import type { Match } from '../core/recognition/resolver';
 import { ConfirmSheet } from '../scan/ConfirmSheet';
 import { cardImageUri } from '../ui/images';
 import { colors } from '../ui/theme';

@@ -1,6 +1,6 @@
 import type { Lang } from '../db/schema';
 import type { Db } from '../db/types';
-import { listedVariants, type Variant } from '../recognition/variants';
+import { listedVariants, type Variant } from '../core/recognition/variants';
 import type { FetchJson } from './tcgdex';
 
 export const DETAIL_MAX_AGE_MS = 24 * 60 * 60 * 1000;

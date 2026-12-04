@@ -7,7 +7,7 @@ const config = getDefaultConfig(__dirname);
 if (process.env.CIMELI_SIM === '1') {
   const upstream = config.resolver.resolveRequest;
   config.resolver.resolveRequest = (context, moduleName, platform) => {
-    if (moduleName === 'vision-camera-ocr-plugin') return { type: 'sourceFile', filePath: path.join(__dirname, 'src/recognition/ocrStub.ts') };
+    if (moduleName === 'vision-camera-ocr-plugin') return { type: 'sourceFile', filePath: path.join(__dirname, 'src/camera/ocrStub.ts') };
     return (upstream ?? context.resolveRequest)(context, moduleName, platform);
   };
 }

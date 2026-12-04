@@ -1,8 +1,8 @@
 import type { Lang } from '../db/schema';
 import type { Db } from '../db/types';
-import { identify, type Identification } from '../recognition/resolver';
-import type { SetInfo } from '../recognition/resolve';
-import type { Stable } from '../recognition/stabilizer';
+import { identify, type Identification } from '../core/recognition/resolver';
+import type { SetInfo } from '../core/recognition/resolve';
+import type { Stable } from '../core/recognition/stabilizer';
 
 /**
  * Set codes the OCR can be matched against, from the local catalogue: every set id plus the printed

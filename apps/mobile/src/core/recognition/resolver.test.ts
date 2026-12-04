@@ -1,6 +1,6 @@
-import { memoryDb } from '../db/testDb';
-import { migrate } from '../db/schema';
-import type { Db } from '../db/types';
+import { memoryDb } from '../../db/testDb';
+import { migrate } from '../../db/schema';
+import type { Db } from '../../db/types';
 import { shouldAutoAccept } from './autoAccept';
 import { chooseLang, identify } from './resolver';
 import { finishToVariant, listedVariants, prefillVariant } from './variants';

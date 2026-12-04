@@ -1,8 +1,8 @@
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';
 import type { Db } from '../db/types';
-import { createStabilizer } from '../recognition/stabilizer';
-import { readFrame } from '../recognition/resolve';
+import { createStabilizer } from '../core/recognition/stabilizer';
+import { readFrame } from '../core/recognition/resolve';
 import { identifyStable, loadSetInfos } from './pipeline';
 
 let db: Db;
