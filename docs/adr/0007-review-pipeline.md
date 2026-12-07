@@ -1,6 +1,6 @@
 # 0007. Layered review pipeline
 
-**Status:** Accepted, 2026-12-07. Supersedes 0006 points 1 and 2 and extends 0003's PR template. 0006 points 3–6 stand. Supersedes only 0003's clause about the private repository on the free plan (the repository is public, so a `main` ruleset can apply). 0003's rule that Claude never merges or suggests merging with red checks stays in force.
+**Status:** Accepted, 2026-12-07. Updates 0004's PR trigger (any base branch). Supersedes 0006 points 1 and 2 and extends 0003's PR template. 0006 points 3–6 stand. Supersedes only 0003's clause about the private repository on the free plan (the repository is public, so a `main` ruleset can apply). 0003's rule that Claude never merges or suggests merging with red checks stays in force.
 
 ## Context
 

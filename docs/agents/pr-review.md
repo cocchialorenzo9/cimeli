@@ -17,6 +17,6 @@ Bodies sent as `-f body=...` or `-F body=@file` must end with those real lines (
 - **Reply to a thread**: `gh api $R/pulls/<n>/comments/<id>/replies -f body="..."`
 - **Resolve a thread**: `gh api -X POST $R/pulls/<n>/ccr/comments/<id>/resolve`. One call per thread, ids literal.
 - **Mark ready**: `gh api -X POST $R/pulls/<n>/ccr/ready_for_review`
-- **Check status**: `gh api $R/commits/<sha>/check-runs --paginate --jq '.check_runs[]|{name,status,conclusion}'`. Green means every required check (`checks`) has a completed run on the PR's head SHA with `conclusion == "success"`. An empty result, or a pending run with a null conclusion, means wait, not green.
+- **Check status**: get the head SHA with `gh api $R/pulls/<n> --jq .head.sha`, then `gh api $R/commits/<sha>/check-runs --paginate --jq '.check_runs[]|{name,status,conclusion}'`. Green means every check run on the head SHA is `completed` with `conclusion == "success"`. Required checks matter only for the merge gate; CLAUDE.md forbids merging while *any* check is red. An empty result or a pending run means wait. An empty result that lasts more than a few minutes usually means a merge conflict or a broken workflow.
 
 The `ccr/` endpoints exist in Claude cloud sessions. On a local machine with full `gh`, `gh pr ready` and the GraphQL `resolveReviewThread` mutation do the same.
