@@ -12,7 +12,14 @@ The repository is public, owned by a single person (the **owner**), who is the o
 
 ### Layer 1: verified before anyone else looks (implementer)
 
-1. The implementer is a Sonnet 5.5 subagent (`claude-sonnet-5-5`). It invokes `mattpocock-skills:tdd` through the Skill tool with the ADR or design doc as the spec, working at agreed seams, running typecheck and single test files regularly and the full suite once at the end. It then invokes `mattpocock-skills:code-review` (Standards + Spec axes, spec = the ADR) against the PR's base branch and fixes what it finds. If the plugin is missing, it does the same steps directly and the PR says so. `mattpocock-skills:implement` is only a wrapper around these steps and is user-invoke-only, so the subagent does not use it unless the owner invokes it.
+1. The implementer is a Sonnet 5.5 subagent (`claude-sonnet-5-5`). It runs unattended, so it never asks a question; where something is unspecified it decides and says so in the PR. Steps:
+   - Invoke `mattpocock-skills:tdd` through the Skill tool with the ADR or design doc as the spec, working at agreed seams, running typecheck and single test files regularly and the full suite once at the end. TDD applies only where there is a seam to test, so not to docs, config or CI changes. The orchestrator (the main session) states the seams in the implementer's prompt; if it does not, the implementer picks them and lists them in the PR.
+   - Commit the work to the current branch, because `code-review` diffs `<base>...HEAD`.
+   - Invoke `mattpocock-skills:code-review` (Standards + Spec axes) with explicit args: the base ref (`origin/main`, or the parent branch of a stacked PR) and the path of the ADR or design doc that serves as the spec.
+   - Fix what it finds and commit again.
+   - If the plugin or the Skill tool is unavailable, do the same steps directly and say which in the PR.
+
+   These steps cover what `mattpocock-skills:implement` does. That skill stays user-invoke-only, so the subagent does not use it unless the owner invokes it.
 2. **Evidence, not claims.** The implementer reports the commands it ran and the tail of their output (tests, typecheck, lint). The PR's Test plan carries that evidence. A UI change is checked against DESIGN.md; if the app could not be run, the PR says "UI not verified on a device" instead of implying it was.
 3. The implementer runs `/simplify` on its diff before handing back, then re-runs typecheck, lint and tests and reports that run's output tails, so the evidence matches the final code.
 
