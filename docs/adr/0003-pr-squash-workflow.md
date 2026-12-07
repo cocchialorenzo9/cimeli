@@ -1,6 +1,6 @@
 # 0003. Every change goes through a squash-merged PR
 
-**Status:** Accepted, 2026-12-07
+**Status:** Accepted, 2026-12-07. The sentence about the repository being private on the free plan is superseded by 0007 (the repository is public, so the `main` ruleset applies).
 
 ## Decision
 

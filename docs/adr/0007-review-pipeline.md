@@ -1,6 +1,6 @@
 # 0007. Layered review pipeline
 
-**Status:** Accepted, 2026-12-07. Supersedes 0006 points 1 and 2 and extends 0003's PR template. 0006 points 3–6 stand.
+**Status:** Accepted, 2026-12-07. Supersedes 0006 points 1 and 2 and extends 0003's PR template. 0006 points 3–6 stand. Supersedes the sentence in 0003 about the repository being private on the free plan: the repository is public, so the `main` ruleset applies.
 
 ## Context
 
@@ -27,7 +27,7 @@ The repository is public, owned by a single person (the **owner**), who is the o
 ### Layer 3: findings live on the PR and must be answered
 
 7. The PR is opened as a **draft**. The reviewer's findings (bug and security) are posted as one PR review with inline comments, each with its tag, ending with the Claude Code footer. A finding that cannot be anchored to a line goes in the review body. `docs/agents/pr-review.md` has the `gh api` recipes for environments that refuse `gh pr` and GraphQL.
-8. **Every finding is answered**: fixed (reply with the fixing commit) or resolved with a one-line reason (wrong, intentional, not worth it). Then the thread is resolved. A PR with an open Important or security thread does not leave draft. The `main` ruleset requires conversation resolution, so GitHub enforces this.
+8. **Every finding is answered**: fixed (reply with the fixing commit) or resolved with a one-line reason (wrong, intentional, not worth it). Then the thread is resolved. A PR with an open Important or security thread does not leave draft; that is by convention. The `main` ruleset (required `checks`, resolved conversations, up-to-date branch, squash only) enforces merging, not leaving draft.
 9. Only when CI is green and every thread is resolved is the PR marked ready for review.
 
 ### Convergence
