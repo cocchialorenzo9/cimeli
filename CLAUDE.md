@@ -9,7 +9,7 @@ Rules from docs/adr/0003, 0006 (points 3–6) and 0007. Follow them in every ses
 - Implementation is done only by a Sonnet 5.5 subagent (model `claude-sonnet-5-5`), never by the main session. It follows `mattpocock-skills:implement` with the ADR or design doc as the spec. That skill is user-invoke-only, so the subagent reads its `SKILL.md` and follows it. If the plugin is missing, it does the same steps directly and the PR says so.
 - Evidence, not claims: the implementer reports the commands it ran and the tail of their output, and runs `/simplify` before handing back, then re-runs typecheck, lint and tests and reports that run's tails (the evidence must match the final code). If a UI change was not run on a device, the PR says "UI not verified on a device".
 - A second, separate Sonnet 5.5 subagent reviews. It reads `REVIEW.md`, sets the risk tier, runs `/code-review` at the effort for that tier (Low `medium`, Medium `high`, High `xhigh`) and `/security-review`.
-- Open the PR as a draft. Post findings as inline threads. Answer every thread (fixed, or a one-line reason) and resolve it. Mark ready only when checks are green and all threads are resolved.
+- Open the PR as a draft. Post findings as inline threads (REST recipes: `docs/agents/pr-review.md`). Answer every thread (fixed, or a one-line reason) and resolve it. Mark ready only when checks are green and all threads are resolved.
 - At most 3 review rounds. After round 3 with Important findings left, stop and ask the owner to reconsider.
 - Every PR has a risk assessment (level, what could break, blast radius, rollback) and a Review section with tier, effort, rounds and finding counts.
 - More than 200 source lines changed (run `scripts/count-source-lines.sh <base>`, which counts vs the PR's base branch, default origin/main; additions plus deletions, excluding lockfiles, generated files, snapshots, JSON fixtures, pure renames; tests count): publish a Claude artifact for the human reviewer and link it in the PR.
@@ -23,6 +23,9 @@ See `docs/adr/` (read the relevant ADR before structural changes). Target state 
 
 ### Issue tracker
 GitHub Issues of `cocchialorenzo9/cimeli`, through `gh api`. See `docs/agents/issue-tracker.md`.
+
+### PR review
+Draft PRs, inline threads, resolving, marking ready, check status, through `gh api`. See `docs/agents/pr-review.md`.
 
 ### Triage labels
 Default five labels. See `docs/agents/triage-labels.md`.

@@ -26,7 +26,7 @@ The repository is public, owned by a single person (the **owner**), who is the o
 
 ### Layer 3: findings live on the PR and must be answered
 
-7. The PR is opened as a **draft**. The reviewer's findings (bug and security) are posted as one PR review with inline comments, each with its tag, ending with the Claude Code footer. A finding that cannot be anchored to a line goes in the review body.
+7. The PR is opened as a **draft**. The reviewer's findings (bug and security) are posted as one PR review with inline comments, each with its tag, ending with the Claude Code footer. A finding that cannot be anchored to a line goes in the review body. `docs/agents/pr-review.md` has the `gh api` recipes for environments that refuse `gh pr` and GraphQL.
 8. **Every finding is answered**: fixed (reply with the fixing commit) or resolved with a one-line reason (wrong, intentional, not worth it). Then the thread is resolved. A PR with an open Important or security thread does not leave draft. The `main` ruleset requires conversation resolution, so GitHub enforces this.
 9. Only when CI is green and every thread is resolved is the PR marked ready for review.
 
