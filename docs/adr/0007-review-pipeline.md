@@ -12,14 +12,14 @@ The repository is public, owned by a single person (the **owner**), who is the o
 
 ### Layer 1: verified before anyone else looks (implementer)
 
-1. The implementer is a Sonnet 5.5 subagent (`claude-sonnet-5-5`). It follows `mattpocock-skills:implement` with the ADR or design doc as the spec. That skill is user-invoke-only (`disable-model-invocation`), so the subagent reads its `SKILL.md` and follows its steps: `/tdd` at agreed seams, typecheck and single test files regularly, full suite once at the end, then `mattpocock-skills:code-review` (Standards + Spec axes, spec = the ADR) against `main`, fixing what it finds. If the plugin is missing, it does the same steps directly and the PR says so.
+1. The implementer is a Sonnet 5.5 subagent (`claude-sonnet-5-5`). It follows `mattpocock-skills:implement` with the ADR or design doc as the spec. That skill is user-invoke-only (`disable-model-invocation`), so the subagent reads its `SKILL.md` and follows its steps: `/tdd` at agreed seams, typecheck and single test files regularly, full suite once at the end, then `mattpocock-skills:code-review` (Standards + Spec axes, spec = the ADR) against the PR's base branch, fixing what it finds. If the plugin is missing, it does the same steps directly and the PR says so.
 2. **Evidence, not claims.** The implementer reports the commands it ran and the tail of their output (tests, typecheck, lint). The PR's Test plan carries that evidence. A UI change is checked against DESIGN.md; if the app could not be run, the PR says "UI not verified on a device" instead of implying it was.
 3. The implementer runs `/simplify` on its diff before handing back.
 
 ### Layer 2: AI review in a fresh context (reviewer)
 
 4. A second, separate Sonnet 5.5 subagent reviews. It reads `REVIEW.md` first, then runs:
-   - the built-in `/code-review` against `main`, at an effort set by the risk tier: Low → `medium`, Medium → `high`, High → `xhigh`;
+   - the built-in `/code-review` (bug hunting; distinct from the implementer's `mattpocock-skills:code-review`, which checks standards and spec) on the PR's diff against its base branch, at an effort set by the risk tier: Low → `medium`, Medium → `high`, High → `xhigh`;
    - `/security-review`.
 5. The reviewer, not the implementer, sets the **risk tier** from the change (paths touched, size, what it can break), using the tier rules below and the always-High paths in `REVIEW.md`. The tier decides the effort level above and the human step in layer 4.
 6. Every finding is tagged **Important**, **Nit** or **Pre-existing** (a bug the PR did not introduce, so it does not read as the author's fault) and cites file and line as evidence.
@@ -32,7 +32,7 @@ The repository is public, owned by a single person (the **owner**), who is the o
 
 ### Convergence
 
-10. At most **three review rounds** per PR. Round 1 reviews the full diff against `main`; rounds 2 and 3 review only the diff since the last reviewed commit.
+10. At most **three review rounds** per PR. Round 1 reviews the full diff against the PR's base branch (`main`, or the parent branch of a stacked PR); rounds 2 and 3 review only the diff since the last reviewed commit.
 11. The reviewer never repeats a finding already posted on the PR, and reports the **class** of a bug (with every instance it found) so the fix covers all of them, not one line.
 12. If Important findings remain after round 3, stop: the PR says so and asks the owner to reconsider the approach rather than run a fourth round.
 
