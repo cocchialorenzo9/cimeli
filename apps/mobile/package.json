@@ -33,6 +33,8 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.7",
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
     "patch-package": "^8.0.1",
@@ -45,7 +47,9 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "test": "jest",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
   },
   "private": true
 }
