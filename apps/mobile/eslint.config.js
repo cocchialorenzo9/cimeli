@@ -8,6 +8,14 @@ module.exports = defineConfig([
     ignores: ['dist/*', '.expo/*', 'ios/*', 'android/*', 'patches/*'],
   },
   {
+    files: [
+      'src/ui/ReorderList.tsx',
+      'src/ui/ProgressHandle.tsx',
+      'src/ui/PocketPage.tsx',
+      'src/scan/ScanScreen.tsx',
+      'src/scan/ConfirmSheet.tsx',
+      'src/recognition/OcrRecognizer.ts',
+    ],
     // These two rules come from the React Compiler ruleset in eslint-plugin-react-hooks 7.
     // The app does not use the React Compiler, and its gesture code (PanResponder in
     // ReorderList, ProgressHandle, PocketPage) deliberately keeps live values in refs that
