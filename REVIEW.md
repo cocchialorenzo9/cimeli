@@ -49,5 +49,5 @@ Lockfiles, snapshots, JSON fixtures (e.g. `jaSets.json`), generated files, image
 
 ## Rounds
 
-- At most 3. Round 1 reviews the full diff against `main`. Rounds 2 and 3 review only the diff since the last reviewed commit.
+- At most 3. Round 1 reviews the full diff against the PR's base branch (`main`, or the parent branch of a stacked PR). Rounds 2 and 3 review only the diff since the last reviewed commit.
 - After round 3, if Important findings remain: stop, say so in the PR, and ask the owner to reconsider the approach.
