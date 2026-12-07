@@ -54,7 +54,7 @@ The repository is public, owned by a single person (the **owner**), who is the o
 
 ### Measure
 
-14. The PR's Review section records: tier, effort level, rounds run, and the outcome of every finding as counts: fixed / wrong / intentional / not worth it. Wrong + not worth it is the noise measure used to tune `REVIEW.md`. Reverts of merged PRs are the guardrail.
+14. The PR's Review section records: tier, effort level, rounds run, and the outcome of every finding as counts: fixed / wrong / intentional / not worth it / pre-existing or deferred, plus the reviewed commit. Wrong + not worth it is the noise measure used to tune `REVIEW.md`. Reverts of merged PRs are the guardrail.
 
 ### Skill configuration
 

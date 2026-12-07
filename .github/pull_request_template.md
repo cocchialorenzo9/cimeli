@@ -34,7 +34,8 @@ Write "UI not verified on a device" when true. -->
 - `/code-review` effort: <!-- medium / high / xhigh -->
 - `/security-review` run: yes / no
 - Rounds: n/3
-- Findings: fixed _ / wrong _ / intentional _ / not worth it _
+- Reviewed commit: <!-- SHA of the last commit the reviewer read -->
+- Findings: fixed _ / wrong _ / intentional _ / not worth it _ / pre-existing or deferred _
 - All threads resolved: yes / no
 
 ## Review artifact
