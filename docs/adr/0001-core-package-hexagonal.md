@@ -1,6 +1,6 @@
 # 0001. Backend = on-device core package with hexagonal architecture
 
-**Status:** Accepted, 2026-12-07
+**Status:** Accepted, 2026-12-07. Amended the same day, before merge, at the owner's request: the first draft put the SQL repositories and the TCGdex client in `packages/core/adapters/`; they now live outside core.
 
 ## Context
 
@@ -8,25 +8,32 @@ Cimeli has no server. The app keeps the catalogue and the collection in SQLite o
 
 About 6,900 lines in, the code already has some seams: a `Db` interface (`db/types.ts`) with expo-sqlite and node:sqlite implementations, an injectable `FetchJson` for TCGdex, and one file that imports the OCR plugin. But screens import SQL-level modules directly (`db/meta`, `dex/*`, `catalog/sync`, `catalog/tcgdex`), so business rules, persistence and UI are mixed and every screen knows the database.
 
-Options considered: a real server (thin client, hosting, accounts, loses offline); full Clean Architecture layers per feature (too much ceremony for this size); a hexagonal core that runs on the phone.
+Options considered: a real server (thin client, hosting, accounts, loses offline); full Clean Architecture layers per feature (too much ceremony for this size); a hexagonal core that runs on the phone; adapters inside the core package (SQL repositories over a `Db` port), dropped because core would still know SQL and the schema.
 
 ## Decision
 
-Split the code into a **backend** and a **frontend** that run in the same app. Every external system (SQLite, TCGdex, OCR, the clock) is reached through a port and implemented by an adapter that lives **outside** the core.
+Split the code into a **backend** and a **frontend** that run in the same app. Every external system (SQLite, TCGdex, OCR, the clock) is reached through a port in core; its adapter lives **outside** core.
 
 - **Core = `packages/core`**: plain TypeScript, no runtime dependencies. It knows nothing about SQL, HTTP, React or Expo.
   - `domain/`: types and rules (card codes, completion, binder slots, variants, auto-accept). No I/O.
   - `application/`: use-cases, one function or small class per user intent (`scanCode`, `addCopy`, `createSetBinder`, `syncCatalog`, ...). They depend only on `domain/` and `ports/`.
-  - `ports/`: interfaces for everything outside. Persistence uses the **repository pattern**: one repository per aggregate (`CollectionRepository`, `BinderRepository`, `PrefsRepository`, `ScanHistoryRepository`, `CatalogueRepository`), shaped by what the use-cases need, not by the tables. Plus `CatalogueSource` (remote card data), `TextRecognizer` (OCR) and `Clock`.
-  - `testing/`: in-memory fakes of every port, used by use-case tests and by the E2E fixture catalogue. Exported as `@cimeli/core/testing`, never imported by production code.
-- **Adapters**, one package per external system:
+  - `ports/`: interfaces for everything outside.
+    - **Repositories** (write side), one per aggregate: `CollectionRepository`, `BinderRepository`, `PrefsRepository`, `ScanHistoryRepository`, `CatalogueRepository`. Shaped by what the use-cases need, not by the tables.
+    - **Queries** (read side): `CollectionQueries` serves views that join several aggregates, such as completion per set, set lists with owned counts, filtered collection views and scan history with card data. The joins live in the adapter.
+    - **External services:** `CatalogueSource` (remote card data), `TextRecognizer` (OCR), `Clock`.
+  - `testing/`: in-memory fakes of every port and the shared contract suites, for tests only. Exported as `@cimeli/core/testing`, never imported by production code.
+- **Adapter packages** for SQLite and TCGdex (OCR, camera and clock adapters need native modules or are trivial, so they live in `apps/mobile`):
   - `packages/adapters-sqlite`: the repositories over SQLite. Owns the schema and migrations, written against its own small `SqlDatabase` interface (today's `Db`), so it does not depend on a driver.
   - `packages/adapters-tcgdex`: `CatalogueSource` over the TCGdex HTTP API, with `fetch` injected.
-- **Frontend = `apps/mobile`**: Expo Router routes, screens, UI components and i18n, plus what needs a native module: the expo-sqlite driver for `SqlDatabase`, ML Kit `TextRecognizer`, camera. A single composition root wires drivers into adapters and adapters into use-cases at startup. Screens call use-cases only.
+- **Frontend = `apps/mobile`**: Expo Router routes, screens, UI components and i18n, plus a **composition root** (`src/composition/`) that holds what needs a native module (the expo-sqlite driver for `SqlDatabase`, the ML Kit `TextRecognizer`, camera) and wires drivers into adapters and adapters into use-cases at startup. The E2E build wires a fixture `CatalogueSource` there, behind a build flag (ADR 0004). Screens call use-cases only.
 
 Feature modules inside core: `catalog`, `collection` (copies, completion, binders, prefs, scan history), `recognition`.
 
-**Contract tests:** every repository port has one shared test suite, run against both its in-memory fake and its SQLite adapter (on node:sqlite). The fakes stay honest, so use-case tests can stay fast without drifting from the real database.
+**Atomicity:** a change that must be all-or-nothing is **one repository method**, never two calls composed in a use-case. Examples: `addOrIncrementCopy`, `addPick` and `removePick` (with renumbering), `deleteBinder` (binder and slots), `replaceCatalogue` (which also writes `catalogSyncedAt`), and catalogue detail writes in the order `catalog/detail.ts` relies on. The SQLite adapter runs each such method in one transaction. Adapter methods never call each other inside a transaction, because the expo driver has no nested transactions. If a use-case ever needs atomicity across two repositories, this record is revisited; a unit-of-work port is not added up front.
+
+**Key-value settings:** today's `meta` table has no port of its own. `catalogSyncedAt` belongs to `CatalogueRepository`; preferences, the UI language and the Sets-tab language belong to `PrefsRepository`.
+
+**Contract tests:** every repository and query port has one shared suite in `@cimeli/core/testing`, run against its in-memory fake and its SQLite adapter on node:sqlite. The fakes stay honest, so use-case tests stay fast without drifting from the real database. The expo driver is covered by E2E, not by these suites.
 
 ## Consequences
 
@@ -35,7 +42,7 @@ Feature modules inside core: `catalog`, `collection` (copies, completion, binder
 - Import boundaries, enforced by lint:
   - `packages/core` imports nothing outside itself;
   - `domain/` imports nothing outside `domain/`;
-  - adapter packages import only `@cimeli/core` ports and types, and their own dependencies;
-  - in `apps/mobile`, only the composition root imports adapter packages; screens, routes and UI never do, and never touch SQL, `SqlDatabase` or TCGdex.
+  - adapter packages import `@cimeli/core` (ports, types and domain rules), their own dependencies, and `@cimeli/core/testing` in test files only;
+  - in `apps/mobile`, only `src/composition/` imports adapter packages; screens, routes and UI never do, and never touch SQL, `SqlDatabase` or TCGdex.
 - Mapping between rows and domain objects lives in the adapters. That is more code than screens querying tables, and it is the price of keeping SQL out of the core.
 - Migration happens per feature in separate PRs (see 0003), with behaviour unchanged and existing tests kept green.
