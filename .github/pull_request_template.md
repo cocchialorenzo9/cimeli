@@ -29,7 +29,7 @@ Write "UI not verified on a device" when true. -->
 ## Review
 
 - Implementer: <!-- Claude subagent / human -->
-- `implement` skill followed: yes / no
+- `tdd` / `code-review` skills invoked: yes / no
 - Reviewer: <!-- second Claude subagent / human -->
 - `/code-review` effort: <!-- medium / high / xhigh -->
 - `/security-review` run: yes / no
