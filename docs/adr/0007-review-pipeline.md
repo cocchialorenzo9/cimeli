@@ -1,6 +1,6 @@
 # 0007. Layered review pipeline
 
-**Status:** Accepted, 2026-12-07. Updates 0004's PR trigger (any base branch). Supersedes 0006 points 1 and 2 and extends 0003's PR template. 0006 points 3–6 stand. Supersedes only 0003's clause about the private repository on the free plan (the repository is public, so a `main` ruleset can apply). 0003's rule that Claude never merges or suggests merging with red checks stays in force. Amended 2026-12-07: "the PR's Review section", "Test plan" and "the PR says" now mean the Review notes comment (see 0003); no decision changed.
+**Status:** Accepted, 2026-12-07. Updates 0004's PR trigger (any base branch). Supersedes 0006 points 1 and 2 and extends 0003's Review notes template. 0006 points 3–6 stand. Supersedes only 0003's clause about the private repository on the free plan (the repository is public, so a `main` ruleset can apply). 0003's rule that Claude never merges or suggests merging with red checks stays in force. Amended 2026-12-07: "the PR's Review section", "Test plan" and "the PR says" now mean the Review notes comment (see 0003); no decision changed.
 
 ## Context
 
@@ -49,7 +49,7 @@ The repository is public, owned by a single person (the **owner**), who is the o
 |------|----------------|------------------------------------|
 | Low | Docs, copy, tests only, additive changes behind a flag | Checks are green and threads resolved; no reading required |
 | Medium | Ordinary feature and UI changes | Reads the summary, risk assessment and review artifact (if any); skims the diff |
-| High | Always-High paths in `REVIEW.md`; anything that can lose or corrupt the user's collection data; CI, release and versioning | Reviews the diff line by line. The PR states what the automated checks would miss |
+| High | Always-High paths in `REVIEW.md`; anything that can lose or corrupt the user's collection data; CI, release and versioning | Reviews the diff line by line. The Review notes comment states what the automated checks would miss |
 
 - Start strict: when in doubt, the higher tier. Loosen only with evidence (rounds, reverts).
 - An agent's review never counts as the owner's. An owner's go-ahead covers the commit it was given on: if Claude pushes afterwards, the Review notes comment says so and the owner looks again.
