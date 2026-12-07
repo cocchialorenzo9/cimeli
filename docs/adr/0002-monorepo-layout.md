@@ -14,7 +14,7 @@ docs/adr/                   # these records
 .github/                    # CI, PR template
 ```
 
-- npm workspaces (the repo already uses npm). One lockfile at the root: the move PR replaces `apps/mobile/package-lock.json`, keeps the `patch-package` postinstall working (`patches/expo-dev-launcher+58.1.0.patch`), and updates the CI cache paths in `ci.yml` and `release.yml`.
+- npm workspaces (the repo already uses npm). One lockfile at the root: the move PR replaces `apps/mobile/package-lock.json`, keeps the `patch-package` postinstall working (`patches/expo-dev-launcher+58.1.0.patch`), and updates the npm cache path in `ci.yml` (`release.yml` only calls `ci.yml`).
 - Each package is TypeScript with its own `tsconfig` and Jest config. Packages depend on each other through the workspace (`@cimeli/core` as a dependency of each adapter and of the app), never by relative path.
 - `apps/mobile` depends on all three packages; Metro resolves them through Expo's monorepo support (check the docs for the Expo SDK in `apps/mobile/package.json` before configuring, per `apps/mobile/AGENTS.md`).
 - `@cimeli/core/testing` is a subpath export, so `packages/core` has an `exports` map. The move PR proves that Metro, Jest and `tsc` all resolve it with a trivial import.
