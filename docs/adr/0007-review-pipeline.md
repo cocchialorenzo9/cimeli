@@ -14,7 +14,7 @@ The repository is public, owned by a single person (the **owner**), who is the o
 
 1. The implementer is a Sonnet 5.5 subagent (`claude-sonnet-5-5`). It follows `mattpocock-skills:implement` with the ADR or design doc as the spec. That skill is user-invoke-only (`disable-model-invocation`), so the subagent reads its `SKILL.md` and follows its steps: `/tdd` at agreed seams, typecheck and single test files regularly, full suite once at the end, then `mattpocock-skills:code-review` (Standards + Spec axes, spec = the ADR) against the PR's base branch, fixing what it finds. If the plugin is missing, it does the same steps directly and the PR says so.
 2. **Evidence, not claims.** The implementer reports the commands it ran and the tail of their output (tests, typecheck, lint). The PR's Test plan carries that evidence. A UI change is checked against DESIGN.md; if the app could not be run, the PR says "UI not verified on a device" instead of implying it was.
-3. The implementer runs `/simplify` on its diff before handing back.
+3. The implementer runs `/simplify` on its diff before handing back, then re-runs typecheck, lint and tests and reports that run's output tails, so the evidence matches the final code.
 
 ### Layer 2: AI review in a fresh context (reviewer)
 
