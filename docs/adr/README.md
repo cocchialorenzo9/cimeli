@@ -4,8 +4,8 @@ One file per decision, numbered in order. A record is never rewritten once accep
 
 | # | Decision | Status |
 |---|----------|--------|
-| [0001](0001-core-package-hexagonal.md) | Backend = an on-device core package with hexagonal architecture; frontend = the Expo app | Accepted 2026-12-07 |
-| [0002](0002-monorepo-layout.md) | npm-workspaces monorepo: `packages/core` and `apps/mobile` | Accepted 2026-12-07 |
+| [0001](0001-core-package-hexagonal.md) | Backend = an on-device core package (domain, use-cases, ports) with adapters outside it; frontend = the Expo app | Accepted 2026-12-07 |
+| [0002](0002-monorepo-layout.md) | npm-workspaces monorepo: `packages/core`, adapter packages and `apps/mobile` | Accepted 2026-12-07 |
 | [0003](0003-pr-squash-workflow.md) | Every change goes through a PR, squash-merged | Accepted 2026-12-07; only the private-repository clause superseded by 0007; red-checks rule stands |
 | [0004](0004-ci-and-e2e.md) | CI: unit + UI tests, typecheck, lint, Maestro E2E on Android and iOS | Accepted 2026-12-07; CI trigger widened to PRs into any base branch by 0007 |
 | [0005](0005-tag-versioning.md) | Versions come from git tags `vX.Y.Z` | Accepted 2026-12-07 |

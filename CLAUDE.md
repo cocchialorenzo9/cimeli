@@ -17,7 +17,7 @@ Rules from docs/adr/0003, 0006 (points 3–6) and 0007. Follow them in every ses
 - Versions come only from `vX.Y.Z` git tags on `main`. Never edit the app version by hand.
 
 ## Architecture
-See `docs/adr/` (read the relevant ADR before structural changes). Target state (ADR 0001): the backend is a `packages/core` package built as ports and adapters (`domain/`, `application/` use-cases, `ports/`, `adapters/`) that runs on the phone; the frontend is `apps/mobile` (routes, screens, UI, native adapters) and calls use-cases only, never SQL, `Db` or TCGdex. The code is migrating there feature by feature, so `src/screens` still imports `db/` and `dex/` today. Do not add new direct imports of them from UI code when a use-case could own it.
+See `docs/adr/` (read the relevant ADR before structural changes). Target state (ADR 0001): `packages/core` is plain TypeScript with no runtime dependencies (`domain/`, `application/` use-cases, `ports/` with repository interfaces, `testing/` fakes). SQLite and TCGdex are external systems implemented by adapter packages (`packages/adapters-sqlite`, `packages/adapters-tcgdex`). The frontend is `apps/mobile` (routes, screens, UI, native drivers, one composition root) and calls use-cases only, never SQL, `Db` or TCGdex. The code is migrating there feature by feature, so `src/screens` still imports `db/` and `dex/` today. Do not add new direct imports of them from UI code when a use-case could own it.
 
 ## Agent skills
 

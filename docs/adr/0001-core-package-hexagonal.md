@@ -12,20 +12,30 @@ Options considered: a real server (thin client, hosting, accounts, loses offline
 
 ## Decision
 
-Split the code into a **backend** and a **frontend** that run in the same app:
+Split the code into a **backend** and a **frontend** that run in the same app. Every external system (SQLite, TCGdex, OCR, the clock) is reached through a port and implemented by an adapter that lives **outside** the core.
 
-- **Backend = `packages/core`**, built as ports and adapters (hexagonal):
-  - `domain/`: pure types and rules (card codes, completion, binder slots, variants, auto-accept). No I/O, no React, no Expo.
-  - `application/`: use-cases, one function or small class per user intent (`scanCode`, `addCopy`, `createSetBinder`, `syncCatalog`, ...). They depend only on domain and ports.
-  - `ports/`: interfaces for everything outside: catalogue source (TCGdex), repositories (collection, binders, prefs, scans, meta), text recogniser (OCR), clock.
-  - `adapters/`: implementations that need no native module: SQL repositories over the `Db` port, TCGdex over HTTP, in-memory and fixture adapters for tests and E2E.
-- **Frontend = `apps/mobile`**: Expo Router routes, screens and UI components, i18n, plus the **native adapters** (expo-sqlite `Db`, ML Kit OCR, camera). The app wires adapters into the core once at startup (a composition root) and screens call use-cases only. Screens never import SQL, `Db`, or TCGdex.
+- **Core = `packages/core`**: plain TypeScript, no runtime dependencies. It knows nothing about SQL, HTTP, React or Expo.
+  - `domain/`: types and rules (card codes, completion, binder slots, variants, auto-accept). No I/O.
+  - `application/`: use-cases, one function or small class per user intent (`scanCode`, `addCopy`, `createSetBinder`, `syncCatalog`, ...). They depend only on `domain/` and `ports/`.
+  - `ports/`: interfaces for everything outside. Persistence uses the **repository pattern**: one repository per aggregate (`CollectionRepository`, `BinderRepository`, `PrefsRepository`, `ScanHistoryRepository`, `CatalogueRepository`), shaped by what the use-cases need, not by the tables. Plus `CatalogueSource` (remote card data), `TextRecognizer` (OCR) and `Clock`.
+  - `testing/`: in-memory fakes of every port, used by use-case tests and by the E2E fixture catalogue. Exported as `@cimeli/core/testing`, never imported by production code.
+- **Adapters**, one package per external system:
+  - `packages/adapters-sqlite`: the repositories over SQLite. Owns the schema and migrations, written against its own small `SqlDatabase` interface (today's `Db`), so it does not depend on a driver.
+  - `packages/adapters-tcgdex`: `CatalogueSource` over the TCGdex HTTP API, with `fetch` injected.
+- **Frontend = `apps/mobile`**: Expo Router routes, screens, UI components and i18n, plus what needs a native module: the expo-sqlite driver for `SqlDatabase`, ML Kit `TextRecognizer`, camera. A single composition root wires drivers into adapters and adapters into use-cases at startup. Screens call use-cases only.
 
 Feature modules inside core: `catalog`, `collection` (copies, completion, binders, prefs, scan history), `recognition`.
 
+**Contract tests:** every repository port has one shared test suite, run against both its in-memory fake and its SQLite adapter (on node:sqlite). The fakes stay honest, so use-case tests can stay fast without drifting from the real database.
+
 ## Consequences
 
-- Core is testable in plain Node (Jest, node:sqlite) without React Native.
-- The core could move onto a server later without changing its domain or use-cases; only adapters change.
-- A lint rule (import boundaries) enforces: `packages/core` never imports `react`, `react-native`, `expo*`; `domain/` imports nothing outside `domain/`; `apps/mobile/src/screens|app|ui` never import `adapters/` or SQL directly.
-- Migration happens per feature in separate PRs (see 0003), behaviour unchanged, existing tests kept green.
+- Core tests run in plain Node with fakes only, no database. Adapter tests run on node:sqlite. Neither needs React Native.
+- The core could move onto a server later without changing it; only adapters and the composition root change.
+- Import boundaries, enforced by lint:
+  - `packages/core` imports nothing outside itself;
+  - `domain/` imports nothing outside `domain/`;
+  - adapter packages import only `@cimeli/core` ports and types, and their own dependencies;
+  - in `apps/mobile`, only the composition root imports adapter packages; screens, routes and UI never do, and never touch SQL, `SqlDatabase` or TCGdex.
+- Mapping between rows and domain objects lives in the adapters. That is more code than screens querying tables, and it is the price of keeping SQL out of the core.
+- Migration happens per feature in separate PRs (see 0003), with behaviour unchanged and existing tests kept green.
