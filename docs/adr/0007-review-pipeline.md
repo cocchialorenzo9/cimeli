@@ -1,6 +1,6 @@
 # 0007. Layered review pipeline
 
-**Status:** Accepted, 2026-12-07. Updates 0004's PR trigger (any base branch). Supersedes 0006 points 1 and 2 and extends 0003's PR template. 0006 points 3–6 stand. Supersedes only 0003's clause about the private repository on the free plan (the repository is public, so a `main` ruleset can apply). 0003's rule that Claude never merges or suggests merging with red checks stays in force.
+**Status:** Accepted, 2026-12-07. Updates 0004's PR trigger (any base branch). Supersedes 0006 points 1 and 2 and extends 0003's PR template. 0006 points 3–6 stand. Supersedes only 0003's clause about the private repository on the free plan (the repository is public, so a `main` ruleset can apply). 0003's rule that Claude never merges or suggests merging with red checks stays in force. Amended 2026-12-07: "the PR's Review section", "Test plan" and "the PR says" now mean the Review notes comment (see 0003); no decision changed.
 
 ## Context
 
@@ -12,15 +12,15 @@ The repository is public, owned by a single person (the **owner**), who is the o
 
 ### Layer 1: verified before anyone else looks (implementer)
 
-1. The implementer is a Sonnet 5.5 subagent (`claude-sonnet-5-5`). It runs unattended, so it never asks a question; where something is unspecified it decides and says so in the PR. Steps:
-   - Invoke `mattpocock-skills:tdd` through the Skill tool with the ADR or design doc as the spec, working at agreed seams, running typecheck and single test files regularly and the full suite once at the end. TDD applies only where there is a seam to test, so not to docs, config or CI changes. The orchestrator (the main session) states the seams in the implementer's prompt; if it does not, the implementer picks them and lists them in the PR.
+1. The implementer is a Sonnet 5.5 subagent (`claude-sonnet-5-5`). It runs unattended, so it never asks a question; where something is unspecified it decides and says so in the Review notes comment. Steps:
+   - Invoke `mattpocock-skills:tdd` through the Skill tool with the ADR or design doc as the spec, working at agreed seams, running typecheck and single test files regularly and the full suite once at the end. TDD applies only where there is a seam to test, so not to docs, config or CI changes. The orchestrator (the main session) states the seams in the implementer's prompt; if it does not, the implementer picks them and lists them in the Review notes comment.
    - Commit the work to the current branch, because `code-review` diffs `<base>...HEAD`.
    - Invoke `mattpocock-skills:code-review` (Standards + Spec axes) with explicit args: the base ref (`origin/main`, or the parent branch of a stacked PR) and the path of the ADR or design doc that serves as the spec.
    - Fix what it finds and commit again.
-   - If the plugin or the Skill tool is unavailable, do the same steps directly and say which in the PR.
+   - If the plugin or the Skill tool is unavailable, do the same steps directly and say which in the Review notes comment.
 
    These steps cover what `mattpocock-skills:implement` does. That skill stays user-invoke-only, so the subagent does not use it unless the owner invokes it.
-2. **Evidence, not claims.** The implementer reports the commands it ran and the tail of their output (tests, typecheck, lint). The PR's Test plan carries that evidence. A UI change is checked against DESIGN.md; if the app could not be run, the PR says "UI not verified on a device" instead of implying it was.
+2. **Evidence, not claims.** The implementer reports the commands it ran and the tail of their output (tests, typecheck, lint). The Review notes comment's Test plan carries that evidence. A UI change is checked against DESIGN.md; if the app could not be run, the Review notes comment says "UI not verified on a device" instead of implying it was.
 3. The implementer runs `/simplify` on its diff before handing back, then re-runs typecheck, lint and tests and reports that run's output tails, so the evidence matches the final code.
 
 ### Layer 2: AI review in a fresh context (reviewer)
@@ -41,7 +41,7 @@ The repository is public, owned by a single person (the **owner**), who is the o
 
 10. At most **three review rounds** per PR. Round 1 reviews the full diff against the PR's base branch (`main`, or the parent branch of a stacked PR); rounds 2 and 3 review only the diff since the last reviewed commit.
 11. The reviewer never repeats a finding already posted on the PR, and reports the **class** of a bug (with every instance it found) so the fix covers all of them, not one line.
-12. If Important findings remain after round 3, stop: the PR says so and asks the owner to reconsider the approach rather than run a fourth round.
+12. If Important findings remain after round 3, stop: the Review notes comment says so and asks the owner to reconsider the approach rather than run a fourth round.
 
 ### Layer 4: human attention scaled by risk
 
@@ -52,7 +52,7 @@ The repository is public, owned by a single person (the **owner**), who is the o
 | High | Always-High paths in `REVIEW.md`; anything that can lose or corrupt the user's collection data; CI, release and versioning | Reviews the diff line by line. The PR states what the automated checks would miss |
 
 - Start strict: when in doubt, the higher tier. Loosen only with evidence (rounds, reverts).
-- An agent's review never counts as the owner's. An owner's go-ahead covers the commit it was given on: if Claude pushes afterwards, the PR says so and the owner looks again.
+- An agent's review never counts as the owner's. An owner's go-ahead covers the commit it was given on: if Claude pushes afterwards, the Review notes comment says so and the owner looks again.
 - Whoever prompted the change owns it, whoever typed it.
 
 ### Fix repeated findings at the source
@@ -61,7 +61,7 @@ The repository is public, owned by a single person (the **owner**), who is the o
 
 ### Measure
 
-14. The PR's Review section records: tier, effort level, rounds run, and the outcome of every finding as counts: fixed / wrong / intentional / not worth it / pre-existing or deferred, plus the reviewed commit. Wrong + not worth it is the noise measure used to tune `REVIEW.md`. Reverts of merged PRs are the guardrail.
+14. The Review notes comment (created right after the PR opens, found by its marker and edited in place) has a Review section, with fields in `.github/review-notes-template.md`, that records: tier, effort level, rounds run, and the outcome of every finding as counts: fixed / wrong / intentional / not worth it / pre-existing or deferred, plus the reviewed commit. Wrong + not worth it is the noise measure used to tune `REVIEW.md`. Reverts of merged PRs are the guardrail.
 
 ### Skill configuration
 

@@ -11,7 +11,7 @@ packages/adapters-sqlite/   # @cimeli/adapters-sqlite: repositories, schema, mig
 packages/adapters-tcgdex/   # @cimeli/adapters-tcgdex: CatalogueSource over HTTP
 apps/mobile/                # frontend, Expo app, native drivers, composition root
 docs/adr/                   # these records
-.github/                    # CI, PR template
+.github/                    # CI, PR template, review-notes template
 ```
 
 - npm workspaces (the repo already uses npm). One lockfile at the root: the move PR replaces `apps/mobile/package-lock.json`, keeps the `patch-package` postinstall working (`patches/expo-dev-launcher+58.1.0.patch`), and changes `ci.yml` to run typecheck, lint and tests for every workspace (today it runs only in `apps/mobile`) and to use the root lockfile as the npm cache path. `release.yml` only calls `ci.yml`.
