@@ -1,6 +1,6 @@
 # 0004. CI: unit and UI tests, typecheck, lint, E2E on Android and iOS
 
-**Status:** Accepted, 2026-12-07. CI trigger widened to PRs into any base branch by 0007.
+**Status:** Accepted, 2026-12-07. Amended in place the same day, before merge: the fixture seam is named to match 0001. CI trigger widened to PRs into any base branch by 0007.
 
 ## Context
 
@@ -16,7 +16,7 @@ GitHub Actions, on every PR to `main` and on every push to `main`:
 
 E2E rules:
 
-- E2E builds use a **bundled fixture catalogue**: a small, fixed set of recorded TCGdex responses served through the catalogue port (today: a fixture `FetchJson`), selected by a build-time flag. CI never calls TCGdex.
+- E2E builds use a **bundled fixture catalogue**: a small, fixed set of recorded TCGdex responses injected into the TCGdex adapter's `FetchJson` (see 0001), selected by a build-time flag. CI never calls TCGdex.
 - Scanning in E2E goes through the manual "type a code line" path; OCR itself is covered by unit tests.
 - Flows on both platforms: first launch (catalogue gate completes), manual code entry adds a card, set page shows completion, create a set binder.
 - Android is a new target: making the app build and run on Android is part of this work.
