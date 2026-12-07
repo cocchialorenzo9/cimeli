@@ -22,11 +22,13 @@ jobs:
           if ! [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             echo "::error::Tag '$TAG' is not vX.Y.Z"; exit 1
           fi
+          # checkout can leave a lightweight ref at the commit (actions/checkout#290); re-fetch the real tag object
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
           if [ "$(git cat-file -t "refs/tags/$TAG")" != "tag" ]; then
             echo "::error::Tag '$TAG' must be an annotated tag (git tag -a)"; exit 1
           fi
           git fetch origin main
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+          if ! git merge-base --is-ancestor "$(git rev-parse "refs/tags/$TAG^{commit}")" origin/main; then
             echo "::error::Tag '$TAG' is not on the history of main"; exit 1
           fi
 
