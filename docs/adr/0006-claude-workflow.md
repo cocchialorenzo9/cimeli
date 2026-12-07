@@ -1,6 +1,6 @@
 # 0006. How Claude implements, reviews and opens PRs
 
-**Status:** Accepted, 2026-12-07
+**Status:** Accepted, 2026-12-07. Points 1–2 superseded by 0007.
 
 ## Decision
 

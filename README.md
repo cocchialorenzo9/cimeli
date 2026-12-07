@@ -62,5 +62,5 @@ CI (`.github/workflows/ci.yml`) runs typecheck, lint and Jest on every PR and on
 ## Contributing / releases
 
 - Every change goes through a PR to `main`, squash-merged, with the checks green. Fill in `.github/pull_request_template.md` (risk assessment, test plan, review).
-- Architecture decisions and the workflow rules are in `docs/adr/`.
+- Architecture decisions and the workflow rules are in `docs/adr/`. How PRs are reviewed: ADR 0007 and `REVIEW.md`.
 - Releases are git tags: push an annotated `vX.Y.Z` tag on a commit of `main`. The `release` workflow re-runs the checks and creates a GitHub Release with generated notes. The app version and build number come from the tag and run number (`app.config.ts`); without `APP_VERSION` (local builds) the version is the highest annotated `vX.Y.Z` tag merged into HEAD (pre-releases and lightweight tags are ignored), or `0.0.1` (with a warning) when there is none, git is unavailable, or it is `0.0.0`. The tag must be an annotated tag. Until the E2E jobs land (PR 2), a release is gated on typecheck, lint and Jest only.
