@@ -2,7 +2,6 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
   # Reused by release.yml so a tag runs exactly the same checks as a PR.
