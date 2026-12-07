@@ -50,6 +50,17 @@ CIMELI_SIM=1 npx expo start --dev-client
 ## Tests
 
 ```bash
-cd apps/mobile && npm test        # Jest + React Native Testing Library
-maestro test apps/mobile/.maestro/   # needs an iOS simulator with the dev build (not run in CI yet)
+cd apps/mobile
+npm run typecheck   # tsc --noEmit
+npm run lint        # eslint (eslint-config-expo)
+npm test            # Jest + React Native Testing Library
+maestro test .maestro/   # needs an iOS simulator with the dev build
 ```
+
+CI (`.github/workflows/ci.yml`) runs typecheck, lint and Jest on every PR and on pushes to `main`. End-to-end jobs (Maestro on Android and iOS) are coming in a follow-up PR.
+
+## Contributing / releases
+
+- Every change goes through a PR to `main`, squash-merged, with the checks green. Fill in `.github/pull_request_template.md` (risk assessment, test plan, review).
+- Architecture decisions and the workflow rules are in `docs/adr/`.
+- Releases are git tags: push `vX.Y.Z` on a commit of `main`. The `release` workflow re-runs the checks and creates a GitHub Release with generated notes. The app version and build number come from the tag and run number (`app.config.ts`); local builds report `0.0.0-dev`.
