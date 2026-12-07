@@ -12,7 +12,7 @@ Rules from docs/adr/0003, 0006 (points 3–6) and 0007. Follow them in every ses
 - Open the PR as a draft. Post findings as inline threads. Answer every thread (fixed, or a one-line reason) and resolve it. Mark ready only when checks are green and all threads are resolved.
 - At most 3 review rounds. After round 3 with Important findings left, stop and ask the owner to reconsider.
 - Every PR has a risk assessment (level, what could break, blast radius, rollback) and a Review section with tier, effort, rounds and finding counts.
-- More than 200 source lines changed (run `scripts/count-source-lines.sh`, which counts vs origin/main; additions plus deletions, excluding lockfiles, generated files, snapshots, JSON fixtures, pure renames; tests count): publish a Claude artifact for the human reviewer and link it in the PR.
+- More than 200 source lines changed (run `scripts/count-source-lines.sh <base>`, which counts vs the PR's base branch, default origin/main; additions plus deletions, excluding lockfiles, generated files, snapshots, JSON fixtures, pure renames; tests count): publish a Claude artifact for the human reviewer and link it in the PR.
 - Never merge, and never suggest merging, while any check is red.
 - Versions come only from `vX.Y.Z` git tags on `main`. Never edit the app version by hand.
 

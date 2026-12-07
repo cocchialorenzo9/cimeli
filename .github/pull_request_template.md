@@ -41,5 +41,5 @@ Write "UI not verified on a device" when true. -->
 
 <!-- Required when the PR changes more than 200 source lines (ADR 0006, point 4): link the Claude artifact
 (architecture before/after, modules touched, data flow, risk, what to look at first).
-Count with `scripts/count-source-lines.sh`: additions + deletions vs origin/main, excluding lockfiles,
+Count with `scripts/count-source-lines.sh <base>` (default origin/main): additions + deletions vs the PR's base branch, excluding lockfiles,
 generated files, snapshots, JSON fixtures and pure renames; tests count. Otherwise write "Not required". -->
