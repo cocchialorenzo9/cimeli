@@ -1,6 +1,6 @@
 # 0004. CI: unit and UI tests, typecheck, lint, E2E on Android and iOS
 
-**Status:** Accepted, 2026-12-07. Amended in place the same day, before merge: the fixture seam is named to match 0001.
+**Status:** Accepted, 2026-12-07. Amended in place the same day, before merge: the fixture seam is named to match 0001. CI trigger widened to PRs into any base branch by 0007.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0003. Every change goes through a squash-merged PR
 
-**Status:** Accepted, 2026-12-07. Amended in place the same day, before merge: the PR description is 3 bullets that become the squash commit body; the other sections moved to a "Review notes" comment.
+**Status:** Accepted, 2026-12-07. Amended in place the same day, before merge: the PR description is 3 bullets that become the squash commit body; the other sections moved to a "Review notes" comment. Only the clause about the private repository on the free plan is superseded by 0007. The rule that Claude never merges or suggests merging with red checks stays in force.
 
 ## Decision
 

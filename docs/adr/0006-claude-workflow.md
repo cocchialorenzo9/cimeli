@@ -1,6 +1,6 @@
 # 0006. How Claude implements, reviews and opens PRs
 
-**Status:** Accepted, 2026-12-07. Amended in place the same day, before merge: points 1–4 changed to refer to the Review notes comment, not the PR description (see 0003).
+**Status:** Accepted, 2026-12-07. Amended in place the same day, before merge: points 1–4 changed to refer to the Review notes comment, not the PR description (see 0003). Points 1–2 superseded by 0007.
 
 ## Decision
 
