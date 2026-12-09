@@ -1,5 +1,4 @@
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
-import '../i18n';
 import i18n from '../i18n';
 import { memoryDb } from '../db/testDb';
 import { migrate } from '../db/schema';

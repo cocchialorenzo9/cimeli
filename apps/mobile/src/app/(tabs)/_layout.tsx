@@ -4,7 +4,10 @@ import { TabIcon, type TabIconName } from '../../ui/TabIcon';
 import { colors } from '../../ui/theme';
 import { font } from '../../ui/typography';
 
-const icon = (name: TabIconName) => ({ color }: { color: unknown }) => <TabIcon name={name} color={String(color)} />;
+const icon = (name: TabIconName) => {
+  const TabBarIcon = ({ color }: { color: unknown }) => <TabIcon name={name} color={String(color)} />;
+  return TabBarIcon;
+};
 
 export default function TabsLayout() {
   const { t } = useTranslation();

@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import i18next from 'i18next';
-import '../i18n';
 import { getLanguagePreference } from '../i18n';
 import { getCardLangs, getLangOrder } from '../dex/prefs';
 import { getMeta, setMeta } from '../db/meta';

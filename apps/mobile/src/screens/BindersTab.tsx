@@ -7,7 +7,7 @@ import type { Db } from '../db/types';
 import { BinderNameError, createPicksBinder, createSetBinder, listBinders, suggestSetBinders, type BinderSummary, type SetSuggestion } from '../dex/binders';
 import { getCardLangs } from '../dex/prefs';
 import { Segmented } from '../ui/Segmented';
-import { Sheet, SheetButton } from '../ui/Sheet';
+import { Sheet } from '../ui/Sheet';
 import { colors } from '../ui/theme';
 import { font } from '../ui/typography';
 import { NameSheet } from './BinderSheets';
